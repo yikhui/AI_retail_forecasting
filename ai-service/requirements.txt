@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pandas
+numpy
+xgboost
+scikit-learn
+joblib
+pydantic
+psycopg[binary]==3.2.13
+python-dotenv
