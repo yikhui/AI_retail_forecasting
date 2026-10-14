@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import Layout from '../components/Layout';
@@ -27,31 +27,34 @@ const Inventory = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
 
-  const fetchProducts = async () => {
+  const requestId = useRef(0);
+  const fetchProducts = useCallback(async () => {
+    const id = ++requestId.current;
     try {
       setLoading(true);
       setError('');
       const res = await axios.get('http://localhost:5000/api/products', {
         headers: { Authorization: `Bearer ${token}` },
-        params: { search, category, minPrice, maxPrice, supplierFilter, page, limit: 10 }
+        params: { search, category, minPrice, maxPrice, supplierFilter, stockFilter, page, limit: 10 }
       });
-      let data = res.data.data || [];
-      // Client-side stock filter
-      if (stockFilter === 'low') data = data.filter(p => Number(p.current_stock) < Number(p.minimum_stock));
-      if (stockFilter === 'ok') data = data.filter(p => Number(p.current_stock) >= Number(p.minimum_stock));
-      if (stockFilter === 'out') data = data.filter(p => Number(p.current_stock) === 0);
-      setProducts(data);
+      if (id !== requestId.current) return;
+      setProducts(res.data.data || []);
+      if (page > Math.max(1, res.data.pagination.totalPages)) setPage(Math.max(1, res.data.pagination.totalPages));
       setPagination(res.data.pagination);
     } catch (err) {
-      setError('Failed to load products.');
+      if (id !== requestId.current) return;
+      setProducts([]);
+      setError(err.response?.data?.message || 'Failed to load products.');
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
-  };
+  }, [search, category, stockFilter, minPrice, maxPrice, supplierFilter, page, token]);
 
   useEffect(() => { 
-    if (token) fetchProducts(); 
-  }, [search, category, stockFilter, minPrice, maxPrice, supplierFilter, page, token]);
+    if (!token) return;
+    const timer = setTimeout(() => { fetchProducts(); }, 150);
+    return () => { clearTimeout(timer); requestId.current += 1; };
+  }, [token, fetchProducts]);
 
   const handleSave = async (formData) => {
     try {
@@ -83,22 +86,23 @@ const Inventory = () => {
       alert("No products to export.");
       return;
     }
-    const headers = ['ID', 'Product Name', 'Brand', 'Category', 'Price', 'Supplier', 'Current Stock', 'Minimum Stock'];
+    const headers = ['ID', 'Product Name', 'Brand', 'Category', 'Price', 'Supplier', 'Current Stock', 'Minimum Stock', 'Last Restock Date'];
     const csvRows = [];
     csvRows.push(headers.join(','));
 
     for (const p of products) {
       const row = [
         p.id,
-        `"${p.product_name}"`,
-        `"${p.brand}"`,
-        `"${p.category}"`,
+        p.product_name,
+        p.brand,
+        p.category,
         p.unit_price,
-        `"${p.supplier || ''}"`,
+        p.supplier || '',
         p.current_stock,
-        p.minimum_stock
+        p.minimum_stock,
+        p.last_restock_date || ''
       ];
-      csvRows.push(row.join(','));
+      csvRows.push(row.map(value => '"' + String(value ?? '').replaceAll('"', '""') + '"').join(','));
     }
 
     const csvData = csvRows.join('\n');
@@ -111,6 +115,7 @@ const Inventory = () => {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
   };
 
   const clearMoreFilters = () => {
@@ -118,6 +123,7 @@ const Inventory = () => {
     setMaxPrice('');
     setSupplierFilter('');
     setShowFilters(false);
+    setPage(1);
   };
 
   const isAdmin = user?.role === 'Admin';
@@ -250,7 +256,7 @@ const Inventory = () => {
             <div style={{ padding: '14px 20px', borderTop: '1px solid #f0f0f8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.82rem', color: '#8d9ab5' }}>
                 Showing <strong style={{ color: '#1a1a2e' }}>{products.length > 0 ? ((currentPage - 1) * 10) + 1 : 0}</strong> to{' '}
-                <strong style={{ color: '#1a1a2e' }}>{Math.min(currentPage * 10, pagination.total)}</strong> of{' '}
+                <strong style={{ color: '#1a1a2e' }}>{products.length > 0 ? ((currentPage - 1) * 10) + products.length : 0}</strong> of{' '}
                 <strong style={{ color: '#1a1a2e' }}>{pagination.total}</strong> results
               </span>
               <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
@@ -275,12 +281,12 @@ const Inventory = () => {
         </div>
       </div>
 
-      <ProductModal
+      {isModalOpen && <ProductModal
         isOpen={isModalOpen}
         onClose={() => { setIsModalOpen(false); setEditingProduct(null); }}
         onSave={handleSave}
         product={editingProduct}
-      />
+      />}
     </Layout>
   );
 };

@@ -1,0 +1,22 @@
+.sales-page { padding: 32px; color: #1a1a2e; min-width: 0; }
+.sales-page h1 { margin: 0; font-size: 1.75rem; font-weight: 800; }
+.sales-page h2 { font-size: 1.15rem; margin-top: 0; }
+.sales-muted { color: #5a6480; }
+.sales-card { background: white; border: 1px solid #e8eaf0; border-radius: 12px; padding: 24px; margin-top: 24px; }
+.sales-card code { display: block; overflow-x: auto; padding: 12px; background: #f8f9fc; border-radius: 6px; }
+.sales-card p { line-height: 1.6; }
+.sales-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+.sales-actions label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sales-actions input { padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; max-width: 100%; }
+.sales-actions input[type=number] { width: 110px; }
+.sales-actions button { padding: 9px 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; color: #334155; cursor: pointer; }
+.sales-actions .sales-primary { background: #4361ee; color: white; border-color: #4361ee; }
+.sales-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.sales-error { color: #991b1b; background: #fee2e2; padding: 12px; border-radius: 6px; }
+.sales-success { color: #166534; background: #dcfce7; padding: 12px; border-radius: 6px; }
+.sales-errors { max-height: 220px; overflow-y: auto; color: #991b1b; }
+.sales-table-wrap { overflow-x: auto; margin-top: 20px; }
+.sales-card table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; }
+.sales-card th, .sales-card td { padding: 12px; border-bottom: 1px solid #e8eaf0; }
+.sales-card th { background: #f8f9fc; color: #5a6480; }
+@media (max-width: 700px) { .sales-page { padding: 16px; } .sales-card { padding: 16px; } }

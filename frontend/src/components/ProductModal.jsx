@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 const CATEGORIES = ['Electrical', 'Furniture', 'Accessories'];
 
@@ -21,32 +21,11 @@ const inputStyle = {
 
 const ProductModal = ({ isOpen, onClose, onSave, product }) => {
   const [formData, setFormData] = useState({
-    product_name: '', brand: '', category: '', unit_price: '',
-    current_stock: 0, minimum_stock: 10, supplier: '', last_restock_date: ''
+    product_name: product?.product_name || '', brand: product?.brand || '', category: product?.category || '', unit_price: product?.unit_price ?? '',
+    current_stock: product?.current_stock ?? 0, minimum_stock: product?.minimum_stock ?? 10, supplier: product?.supplier || '', last_restock_date: product?.last_restock_date?.split('T')[0] || ''
   });
   const [imageFile, setImageFile] = useState(null);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (product) {
-      setFormData({
-        product_name: product.product_name || '',
-        brand: product.brand || '',
-        category: product.category || '',
-        unit_price: product.unit_price || '',
-        current_stock: product.current_stock ?? 0,
-        minimum_stock: product.minimum_stock ?? 10,
-        supplier: product.supplier || '',
-        last_restock_date: product.last_restock_date
-          ? product.last_restock_date.split('T')[0]
-          : ''
-      });
-    } else {
-      setFormData({ product_name: '', brand: '', category: '', unit_price: '', current_stock: 0, minimum_stock: 10, supplier: '', last_restock_date: '' });
-    }
-    setImageFile(null);
-    setSaving(false);
-  }, [product, isOpen]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -63,8 +42,7 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
     if (imageFile) {
       fd.append('image', imageFile);
     }
-    await onSave(fd);
-    setSaving(false);
+    try { await onSave(fd); } finally { setSaving(false); }
   };
 
   if (!isOpen) return null;
@@ -130,7 +108,7 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
                 onBlur={e => e.target.style.borderColor = '#e5e7eb'}
               >
                 <option value="">Select a category</option>
-                {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                {[...new Set([...CATEGORIES, product?.category].filter(Boolean))].map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </Field>
             <Field label="Unit Price (RM)" required>
@@ -141,14 +119,14 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
               />
             </Field>
             <Field label="Current Stock">
-              <input type="number" min="0" name="current_stock" value={formData.current_stock} onChange={handleChange}
+              <input type="number" min="0" step="1" required name="current_stock" value={formData.current_stock} onChange={handleChange}
                 style={inputStyle}
                 onFocus={e => e.target.style.borderColor = '#6366f1'}
                 onBlur={e => e.target.style.borderColor = '#e5e7eb'}
               />
             </Field>
             <Field label="Minimum Stock">
-              <input type="number" min="0" name="minimum_stock" value={formData.minimum_stock} onChange={handleChange}
+              <input type="number" min="0" step="1" required name="minimum_stock" value={formData.minimum_stock} onChange={handleChange}
                 style={inputStyle}
                 onFocus={e => e.target.style.borderColor = '#6366f1'}
                 onBlur={e => e.target.style.borderColor = '#e5e7eb'}

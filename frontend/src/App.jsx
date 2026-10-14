@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import Forecasting from './pages/Forecasting';
+import Sales from './pages/Sales';
 import './App.css';
 
 // Protected Route Component
@@ -61,6 +62,7 @@ function App() {
             }
           />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/sales" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </Router>

@@ -23,6 +23,7 @@ const forecastRoutes = require('./routes/forecastRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/sales', require('./routes/salesRoutes'));
 app.use('/api/forecast', forecastRoutes);
 
 // Basic route

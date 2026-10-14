@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 const DOT_COLORS = {
   ok: '#22c55e',
@@ -82,13 +82,13 @@ const ProductTable = ({ products, onEdit, onDelete, isAdmin }) => {
             <th style={{ width: '40px', padding: '12px 8px 12px 20px' }}>
               <input type="checkbox" style={{ accentColor: '#4361ee', width: '15px', height: '15px', cursor: 'pointer' }} />
             </th>
-            {['Product', 'SKU / Brand', 'Category', 'Stock Level', 'Price', 'Actions'].map(h => (
+            {['Product', 'Product ID / Brand', 'Category', 'Stock Level', 'Unit Price (RM)', 'Supplier', 'Last Restock Date', 'Actions'].map(h => (
               <th key={h} style={{ padding: '12px 16px', textAlign: 'left', fontSize: '0.78rem', fontWeight: 600, color: '#8d9ab5', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {products.map((product, idx) => {
+          {products.map((product) => {
             const stock = Number(product.current_stock);
             const minStock = Number(product.minimum_stock);
             const dotColor = stock === 0 ? DOT_COLORS.out : stock < minStock ? DOT_COLORS.low : DOT_COLORS.ok;
@@ -112,7 +112,7 @@ const ProductTable = ({ products, onEdit, onDelete, isAdmin }) => {
                 </td>
                 {/* SKU / Brand */}
                 <td style={{ padding: '14px 16px' }}>
-                  <div style={{ fontWeight: 500, fontSize: '0.82rem', color: '#374151' }}>SKU-{String(product.id).padStart(5, '0')}</div>
+                  <div style={{ fontWeight: 500, fontSize: '0.82rem', color: '#374151' }}>{product.id}</div>
                   <div style={{ fontSize: '0.75rem', color: '#4361ee', marginTop: '2px' }}>{product.brand}</div>
                 </td>
                 {/* Category */}
@@ -122,15 +122,17 @@ const ProductTable = ({ products, onEdit, onDelete, isAdmin }) => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: dotColor, flexShrink: 0 }}></div>
                     <span style={{ fontWeight: 600, fontSize: '0.875rem', color: isLow ? dotColor : '#1a1a2e' }}>{stock} units</span>
-                    {isLow && stock > 0 && (
+                    {(
                       <span style={{ fontSize: '0.72rem', color: '#b0bac9' }}>(Min: {minStock})</span>
                     )}
                   </div>
                 </td>
                 {/* Price */}
                 <td style={{ padding: '14px 16px', fontWeight: 600, fontSize: '0.875rem', color: '#1a1a2e' }}>
-                  ${parseFloat(product.unit_price).toFixed(2)}
+                  RM {Number(product.unit_price).toFixed(2)}
                 </td>
+                <td style={{ padding: '14px 16px' }}>{product.supplier || '?'}</td>
+                <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>{product.last_restock_date?.split('T')[0] || '?'}</td>
                 {/* Actions */}
                 <td style={{ padding: '14px 16px' }}>
                   <ActionMenu product={product} onEdit={onEdit} onDelete={onDelete} isAdmin={isAdmin} />

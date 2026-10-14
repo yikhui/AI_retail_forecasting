@@ -1,9 +1,33 @@
 const db = require('../config/db');
 
+const validId = id => /^\d+$/.test(String(id)) && Number.isInteger(Number(id)) && Number(id) > 0 && Number(id) <= 2147483647;
+function validateProduct(body, partial = false) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return 'Product fields are required';
+    for (const [field, max] of [['product_name', 255], ['brand', 100], ['category', 100]]) {
+        if (partial && body[field] === undefined) continue;
+        if (typeof body[field] !== 'string' || !body[field].trim() || body[field].trim().length > max) return `${field} must contain 1 to ${max} characters`;
+        body[field] = body[field].trim();
+    }
+    if (!partial || body.unit_price !== undefined) {
+        if (!/^\d+(?:\.\d{1,2})?$/.test(String(body.unit_price ?? '')) || Number(body.unit_price) > 99999999.99) return 'unit_price must be nonnegative with at most two decimal places';
+    }
+    for (const field of ['current_stock', 'minimum_stock']) {
+        if (body[field] === undefined) continue;
+        if (!/^\d+$/.test(String(body[field])) || Number(body[field]) > 2147483647) return `${field} must be a nonnegative whole number`;
+    }
+    if (body.supplier !== undefined && (typeof body.supplier !== 'string' || body.supplier.length > 150)) return 'supplier must be at most 150 characters';
+    if (body.last_restock_date) {
+        const value = body.last_restock_date;
+        const date = new Date(value + 'T00:00:00Z');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return 'last_restock_date must be a real YYYY-MM-DD date';
+    }
+    return null;
+}
+
 // GET /api/products
 exports.getProducts = async (req, res) => {
     try {
-        const { search, category, minPrice, maxPrice, supplierFilter, page = 1, limit = 10 } = req.query;
+        const { search, category, minPrice, maxPrice, supplierFilter, stockFilter, page = 1, limit = 10 } = req.query;
         const pageNumber = Number(page);
         const pageSize = Number(limit);
         if (!Number.isInteger(pageNumber) || pageNumber < 1 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
@@ -15,14 +39,20 @@ exports.getProducts = async (req, res) => {
         const bind = value => { filterParams.push(value); return '$' + filterParams.length; };
         if (search) {
             const param = bind('%' + search + '%');
-            conditions += ' AND (p.name ILIKE ' + param + ' OR p.brand ILIKE ' + param + ')';
+            conditions += ' AND (p.name ILIKE ' + param + ' OR p.brand ILIKE ' + param + ' OR p.id::text ILIKE ' + param + ')';
         }
         if (category) conditions += ' AND p.category = ' + bind(category);
         for (const [value, operator] of [[minPrice, '>='], [maxPrice, '<=']]) {
             if (value !== undefined && value !== '') {
-                if (!Number.isFinite(Number(value))) return res.status(400).json({ message: 'Price filters must be numeric' });
+                if (!Number.isFinite(Number(value)) || Number(value) < 0) return res.status(400).json({ message: 'Price filters must be nonnegative numbers' });
                 conditions += ' AND p.price ' + operator + ' ' + bind(Number(value));
             }
+        }
+        if (minPrice !== undefined && minPrice !== '' && maxPrice !== undefined && maxPrice !== '' && Number(minPrice) > Number(maxPrice)) return res.status(400).json({ message: 'Minimum price cannot exceed maximum price' });
+        if (stockFilter) {
+            const conditionsByStock = { low: 'COALESCE(i.quantity_in_stock, 0) < COALESCE(i.minimum_stock, 10)', ok: 'COALESCE(i.quantity_in_stock, 0) > 0 AND COALESCE(i.quantity_in_stock, 0) >= COALESCE(i.minimum_stock, 10)', out: 'COALESCE(i.quantity_in_stock, 0) = 0' };
+            if (!Object.hasOwn(conditionsByStock, stockFilter)) return res.status(400).json({ message: 'Invalid stock filter' });
+            conditions += ' AND (' + conditionsByStock[stockFilter] + ')';
         }
         if (supplierFilter) conditions += ' AND p.supplier ILIKE ' + bind('%' + supplierFilter + '%');
 
@@ -38,7 +68,7 @@ exports.getProducts = async (req, res) => {
         `;
 
         const countQuery = `
-            SELECT COUNT(*) as total FROM products p ${conditions}
+            SELECT COUNT(*) as total FROM products p LEFT JOIN inventory i ON p.id = i.product_id ${conditions}
         `;
 
         const { rows } = await db.query(dataQuery, [...filterParams, pageSize, offset]);
@@ -63,6 +93,8 @@ exports.getProducts = async (req, res) => {
 
 // POST /api/products
 exports.createProduct = async (req, res) => {
+    const error = validateProduct(req.body);
+    if (error) return res.status(400).json({ message: error });
     let connection;
     try {
         connection = await db.connect();
@@ -110,6 +142,9 @@ exports.createProduct = async (req, res) => {
 
 // PUT /api/products/:id
 exports.updateProduct = async (req, res) => {
+    if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid product ID' });
+    const error = validateProduct(req.body, true);
+    if (error) return res.status(400).json({ message: error });
     let connection;
     try {
         connection = await db.connect();
@@ -123,7 +158,7 @@ exports.updateProduct = async (req, res) => {
             image_url = `http://localhost:5000/uploads/${req.file.filename}`;
         }
 
-        await connection.query(
+        const updated = await connection.query(
             `UPDATE products
              SET name      = COALESCE($1, name),
                  brand     = COALESCE($2, brand),
@@ -131,7 +166,7 @@ exports.updateProduct = async (req, res) => {
                  price     = COALESCE($4, price),
                  supplier  = COALESCE($5, supplier),
                  image_url = COALESCE($6, image_url)
-             WHERE id = $7`,
+             WHERE id = $7 RETURNING id`,
             [
                 product_name || null,
                 brand || null,
@@ -143,17 +178,23 @@ exports.updateProduct = async (req, res) => {
             ]
         );
 
+        if (updated.rowCount === 0) {
+            await connection.query('ROLLBACK');
+            return res.status(404).json({ message: 'Product not found' });
+        }
+
         await connection.query(
             `UPDATE inventory
              SET quantity_in_stock = COALESCE($1, quantity_in_stock),
                  minimum_stock     = COALESCE($2, minimum_stock),
-                 last_restock_date = COALESCE($3, last_restock_date)
+                 last_restock_date = CASE WHEN $5 THEN $3::date ELSE last_restock_date END
              WHERE product_id = $4`,
             [
                 current_stock !== undefined && current_stock !== '' ? parseInt(current_stock) : null,
                 minimum_stock !== undefined && minimum_stock !== '' ? parseInt(minimum_stock) : null,
                 last_restock_date || null,
-                id
+                id,
+                last_restock_date !== undefined
             ]
         );
 
@@ -170,6 +211,7 @@ exports.updateProduct = async (req, res) => {
 
 // DELETE /api/products/:id  (Admin only)
 exports.deleteProduct = async (req, res) => {
+    if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid product ID' });
     try {
         const { id } = req.params;
         const result = await db.query(`DELETE FROM products WHERE id = $1`, [id]);
