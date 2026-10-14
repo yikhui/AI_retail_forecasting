@@ -1,14 +1,17 @@
 const db = require('../config/db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { randomUUID } = require('node:crypto');
+const auth = require('../config/auth');
 
 exports.login = async (req, res) => {
     try {
-        const { username, email, password } = req.body;
+        const { username, email, password } = req.body || {};
         // Support either 'username' or 'email' field from request body
-        const loginIdentifier = username || email;
+        const identifier = username || email;
+        const loginIdentifier = typeof identifier === 'string' ? identifier.trim() : '';
         
-        if (!loginIdentifier || !password) {
+        if (!loginIdentifier || typeof password !== 'string' || !password || Buffer.byteLength(password, 'utf8') > 72) {
             return res.status(400).json({ message: 'Username (or email) and password are required' });
         }
 
@@ -34,15 +37,17 @@ exports.login = async (req, res) => {
         }
 
         // Generate JWT token
-        const token = jwt.sign(
-            { id: user.id, username: user.username, role: user.role, image_url: user.image_url },
-            process.env.JWT_SECRET || 'your_super_secret_key',
-            { expiresIn: '1d' }
-        );
+        const sessionId = randomUUID();
+        const token = jwt.sign({ id: user.id, role: user.role }, auth.secret, { ...auth.options, jwtid: sessionId });
+        const expiresAt = new Date(jwt.decode(token).exp * 1000);
+        await db.query('INSERT INTO auth_sessions (id, user_id, expires_at) VALUES ($1, $2, $3)',
+            [sessionId, user.id, expiresAt]);
+        res.set('Cache-Control', 'no-store');
 
         res.json({
             message: 'Login successful',
             token,
+            expiresAt: expiresAt.toISOString(),
             user: {
                 id: user.id,
                 username: user.username,
@@ -53,6 +58,21 @@ exports.login = async (req, res) => {
     } catch (error) {
         console.error('Login error:', error);
         res.status(500).json({ message: 'Server error during login' });
+    }
+};
+
+exports.me = (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ user: req.user, expiresAt: req.sessionExpiresAt });
+};
+
+exports.logout = async (req, res) => {
+    try {
+        await db.query('DELETE FROM auth_sessions WHERE id = $1 AND user_id = $2', [req.sessionId, req.user.id]);
+        res.json({ message: 'Logout successful' });
+    } catch (error) {
+        console.error('Logout error:', error.message);
+        res.status(503).json({ message: 'Unable to log out. Please retry.' });
     }
 };
 

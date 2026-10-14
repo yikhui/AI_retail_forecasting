@@ -6,7 +6,7 @@ const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 // POST /api/forecast/train
 exports.trainModel = async (req, res) => {
     try {
-        const response = await axios.post(`${AI_SERVICE_URL}/train`, {}, { timeout: 120000 });
+        const response = await axios.post(`${AI_SERVICE_URL}/train`, {}, { timeout: 120000, headers: { Authorization: req.headers.authorization } });
         res.json({ message: 'Model trained successfully', data: response.data });
     } catch (err) {
         if (err.code === 'ECONNREFUSED') {
@@ -20,7 +20,7 @@ exports.trainModel = async (req, res) => {
 // GET /api/forecast/metrics
 exports.getMetrics = async (req, res) => {
     try {
-        const response = await axios.get(`${AI_SERVICE_URL}/metrics`, { timeout: 10000 });
+        const response = await axios.get(`${AI_SERVICE_URL}/metrics`, { timeout: 10000, headers: { Authorization: req.headers.authorization } });
         res.json(response.data);
     } catch (err) {
         if (err.code === 'ECONNREFUSED') {
@@ -45,7 +45,7 @@ exports.predictForecast = async (req, res) => {
         const response = await axios.post(`${AI_SERVICE_URL}/predict`, {
             product_id: parseInt(product_id),
             horizon_days: parseInt(horizon_days)
-        }, { timeout: 30000 });
+        }, { timeout: 30000, headers: { Authorization: req.headers.authorization } });
 
         const forecastData = response.data;
 
@@ -130,7 +130,7 @@ exports.getSalesHistory = async (req, res) => {
     }
 
     try {
-        const response = await axios.get(`${AI_SERVICE_URL}/sales-history/${product_id}`, { timeout: 10000 });
+        const response = await axios.get(`${AI_SERVICE_URL}/sales-history/${product_id}`, { timeout: 10000, headers: { Authorization: req.headers.authorization } });
         res.json(response.data);
     } catch (err) {
         if (err.code === 'ECONNREFUSED') {

@@ -9,7 +9,7 @@ import './App.css';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
-  const { token, loading } = useContext(AuthContext);
+  const { token, user, loading, sessionError } = useContext(AuthContext);
 
   if (loading) {
     return (
@@ -24,6 +24,9 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
+  if (sessionError) return <div role="alert">{sessionError}</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!['Admin', 'Store Manager'].includes(user.role)) return <div role="alert">You do not have permission to access this page.</div>;
   return children;
 };
 

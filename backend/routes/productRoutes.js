@@ -6,6 +6,7 @@ const upload = require('../middleware/upload');
 
 // All product routes require valid JWT token
 router.use(verifyToken);
+router.use(authorizeRole('Admin', 'Store Manager'));
 
 // Standard endpoints
 router.get('/', productController.getProducts);

@@ -5,6 +5,7 @@ const { verifyToken, authorizeRole } = require('../middleware/authMiddleware');
 
 // All forecast routes require authentication
 router.use(verifyToken);
+router.use(authorizeRole('Admin', 'Store Manager'));
 
 // AI service health check
 router.get('/ai-health', forecastController.checkAiHealth);

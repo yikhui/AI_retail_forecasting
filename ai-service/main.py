@@ -9,7 +9,10 @@ from dotenv import load_dotenv
 import psycopg
 from psycopg.rows import dict_row
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sklearn.model_selection import train_test_split
@@ -32,6 +35,31 @@ app.add_middleware(
 MODEL_PATH = BASE_DIR / "model.joblib"
 ENCODER_PATH = BASE_DIR / "encoders.joblib"
 METRICS_PATH = BASE_DIR / "metrics.json"
+
+# Use the API's session validation so logout and current roles apply here too.
+bearer = HTTPBearer(auto_error=False)
+
+def require_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
+    if not credentials or credentials.scheme.lower() != "bearer":
+        raise HTTPException(status_code=401, detail="Authentication required")
+    request = Request(os.getenv("AUTH_API_URL", "http://localhost:5000/api/auth/me"),
+                      headers={"Authorization": f"Bearer {credentials.credentials}"})
+    try:
+        with urlopen(request, timeout=10) as response:
+            user = json.load(response)["user"]
+    except HTTPError as error:
+        raise HTTPException(status_code=error.code if error.code in (401, 403) else 503,
+                            detail="Session verification failed") from error
+    except (URLError, TimeoutError, ValueError, KeyError) as error:
+        raise HTTPException(status_code=503, detail="Authentication service unavailable") from error
+    if user.get("role") not in ("Admin", "Store Manager"):
+        raise HTTPException(status_code=403, detail="Insufficient privileges")
+    return user
+
+def require_admin(user=Depends(require_user)):
+    if user["role"] != "Admin":
+        raise HTTPException(status_code=403, detail="Admin role required")
+    return user
 
 # ─── DB Connection ───────────────────────────────────────────────────────────
 def get_db():
@@ -125,7 +153,7 @@ def health():
     return {"status": "ok", "model_exists": os.path.exists(MODEL_PATH)}
 
 
-@app.post("/train")
+@app.post("/train", dependencies=[Depends(require_admin)])
 def train_model():
     """Train XGBoost model on all historical sales data."""
     try:
@@ -174,7 +202,7 @@ def train_model():
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/metrics")
+@app.get("/metrics", dependencies=[Depends(require_user)])
 def get_metrics():
     if not os.path.exists(METRICS_PATH):
         raise HTTPException(status_code=404, detail="Model not trained yet")
@@ -187,7 +215,7 @@ class PredictRequest(BaseModel):
     horizon_days: int = Field(default=30, ge=1, le=90)
 
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(require_user)])
 def predict(req: PredictRequest):
     """Generate demand forecast for a given product and horizon."""
     if not os.path.exists(MODEL_PATH):
@@ -278,7 +306,7 @@ def predict(req: PredictRequest):
     }
 
 
-@app.get("/sales-history/{product_id}")
+@app.get("/sales-history/{product_id}", dependencies=[Depends(require_user)])
 def get_sales_history(product_id: int):
     """Return aggregated monthly sales for chart display."""
     with get_db() as db, db.cursor() as cur:

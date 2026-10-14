@@ -49,9 +49,10 @@ const Layout = ({ children }) => {
   const fileInputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const handleLogout = async () => {
+    const result = await logout();
+    if (result.success) navigate('/login', { replace: true });
+    else alert(result.message);
   };
 
   const handleAvatarClick = () => {

@@ -1,6 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -9,7 +9,7 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const { login } = useContext(AuthContext);
+  const { login, user } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -19,11 +19,13 @@ const Login = () => {
     const result = await login(username, password);
     setIsLoading(false);
     if (result.success) {
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
     } else {
       setError(result.message);
     }
   };
+
+  if (user) return <Navigate to="/dashboard" replace />;
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', position: 'relative', overflow: 'hidden', background: 'linear-gradient(135deg, #eef2ff 0%, #ffffff 50%, #faf5ff 100%)' }}>
@@ -51,7 +53,7 @@ const Login = () => {
             {/* Username */}
             <div style={{ marginBottom: '20px' }}>
               <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#374151', marginBottom: '8px' }}>
-                Username
+                Email
               </label>
               <div style={{ position: 'relative' }}>
                 <div style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
@@ -60,9 +62,9 @@ const Login = () => {
                   </svg>
                 </div>
                 <input
-                  type="text" autoComplete="username" required
+                  type="email" autoComplete="username" required
                   value={username} onChange={e => setUsername(e.target.value)}
-                  placeholder="Enter your username"
+                  placeholder="Enter your email"
                   style={{ width: '100%', padding: '12px 12px 12px 42px', border: '1.5px solid #e5e7eb', borderRadius: '12px', fontSize: '0.9rem', background: '#f9fafb', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', transition: 'border-color 0.15s' }}
                   onFocus={e => { e.target.style.borderColor = '#6366f1'; e.target.style.background = 'white'; }}
                   onBlur={e => { e.target.style.borderColor = '#e5e7eb'; e.target.style.background = '#f9fafb'; }}
