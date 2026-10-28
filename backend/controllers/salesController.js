@@ -2,15 +2,15 @@ const db = require('../config/db');
 const { validateCsv, validDate } = require('../utils/salesCsv');
 
 exports.getSales = async (req, res) => {
-    const { page = '1', limit = '20', product_id, startDate, endDate } = req.query;
+    const { page = '1', limit = '20', product_id, sku, startDate, endDate } = req.query;
     if (![page, limit].every(v => /^\d+$/.test(v)) || Number(page) < 1 || Number(limit) < 1 || Number(limit) > 100 || Number(page) > 1000000) return res.status(400).json({ message: 'Invalid pagination' });
     if ((product_id && !/^[1-9]\d*$/.test(product_id)) || (startDate && !validDate(startDate)) || (endDate && !validDate(endDate)) || (startDate && endDate && startDate > endDate)) return res.status(400).json({ message: 'Invalid product or date filters' });
     const params = [], conditions = [];
-    for (const [value, column, op] of [[product_id, 's.product_id', '='], [startDate, 's.sale_date', '>='], [endDate, 's.sale_date', '<=']]) if (value) { params.push(value); conditions.push(`${column} ${op} $${params.length}`); }
+    for (const [value, column, op] of [[sku, 'p.sku', '='], [product_id, 's.product_id', '='], [startDate, 's.sale_date', '>='], [endDate, 's.sale_date', '<=']]) if (value) { params.push(value); conditions.push(`${column} ${op} $${params.length}`); }
     const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
     try {
-        const count = await db.query(`SELECT COUNT(*) AS total FROM sales_history s ${where}`, params);
-        const { rows } = await db.query(`SELECT s.id, s.sale_date AS date, s.product_id, p.name AS product_name, p.brand, p.category, s.quantity_sold AS units_sold, s.promotion_flag, s.total_amount FROM sales_history s JOIN products p ON p.id = s.product_id ${where} ORDER BY s.sale_date DESC, s.id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, [...params, Number(limit), (Number(page) - 1) * Number(limit)]);
+        const count = await db.query(`SELECT COUNT(*) AS total FROM sales_history s JOIN products p ON p.id = s.product_id ${where}`, params);
+        const { rows } = await db.query(`SELECT s.id, s.sale_date AS date, s.product_id, p.sku, p.name AS product_name, p.brand, p.category, s.quantity_sold AS units_sold, s.promotion_flag, s.total_amount FROM sales_history s JOIN products p ON p.id = s.product_id ${where} ORDER BY s.sale_date DESC, s.id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, [...params, Number(limit), (Number(page) - 1) * Number(limit)]);
         const total = Number(count.rows[0].total);
         res.json({ data: rows, pagination: { page: Number(page), limit: Number(limit), total, totalPages: Math.ceil(total / Number(limit)) } });
     } catch (error) { console.error('Sales listing:', error.message); res.status(500).json({ message: 'Unable to load sales records' }); }
@@ -28,6 +28,16 @@ exports.uploadSales = async (req, res) => {
         await client.query('BEGIN');
         // Serialize imports so simultaneous uploads cannot insert the same daily record.
         await client.query('LOCK TABLE sales_history IN SHARE ROW EXCLUSIVE MODE');
+        if (parsed.rows[0].sku !== undefined) {
+            const catalog = await client.query('SELECT id, sku FROM products WHERE sku = ANY($1::text[]) FOR SHARE', [[...new Set(parsed.rows.map(r => r.sku))]]);
+            const bySku = new Map(catalog.rows.map(p => [p.sku, p.id]));
+            const unknown = parsed.rows.filter(r => !bySku.has(r.sku));
+            if (unknown.length) {
+                await client.query('ROLLBACK');
+                return res.status(400).json({ message: 'Unknown SKU. Create or import products first.', errors: unknown.slice(0, 100).map(r => ({ row: r.row, message: 'Unknown SKU: ' + r.sku })), errorCount: unknown.length });
+            }
+            parsed.rows.forEach(r => { r.product_id = bySku.get(r.sku); });
+        }
         const ids = [...new Set(parsed.rows.map(r => Number(r.product_id)))];
         const products = await client.query('SELECT id, brand, category, price FROM products WHERE id = ANY($1::int[]) FOR SHARE', [ids]);
         const byId = new Map(products.rows.map(p => [p.id, p]));

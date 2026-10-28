@@ -12,7 +12,7 @@ const API = 'http://localhost:5000/api';
 // ─── Subcomponents ────────────────────────────────────────────────────────────
 const MetricCard = ({ label, value, color, icon }) => (
   <div style={{
-    background: 'white', borderRadius: '12px', border: '1px solid #e8eaf0',
+    background: 'white', borderRadius: '12px', border: '1px solid #dce5e4',
     padding: '20px 24px', flex: 1, minWidth: '160px'
   }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
@@ -20,9 +20,9 @@ const MetricCard = ({ label, value, color, icon }) => (
         width: '36px', height: '36px', borderRadius: '10px',
         background: color + '20', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem'
       }}>{icon}</div>
-      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#8d9ab5', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
+      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
     </div>
-    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1a1a2e' }}>{value}</div>
+    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#172b2a' }}>{value}</div>
   </div>
 );
 
@@ -52,9 +52,9 @@ const HorizonButton = ({ days, label, selected, onClick }) => (
     style={{
       flex: 1, padding: '10px', border: 'none', borderRadius: '8px', cursor: 'pointer',
       fontWeight: 600, fontSize: '0.875rem', transition: 'all 0.15s',
-      background: selected ? '#4361ee' : 'transparent',
-      color: selected ? 'white' : '#8d9ab5',
-      boxShadow: selected ? '0 4px 12px rgba(67,97,238,0.3)' : 'none',
+      background: selected ? '#0f766e' : 'transparent',
+      color: selected ? 'white' : '#64748b',
+      boxShadow: selected ? '0 4px 12px rgba(15,118,110,0.3)' : 'none',
     }}
   >{label}</button>
 );
@@ -65,13 +65,13 @@ const CustomTooltip = ({ active, payload, label }) => {
   return (
     <div style={{
       background: 'white', borderRadius: '10px', padding: '12px 16px',
-      boxShadow: '0 4px 20px rgba(0,0,0,0.12)', border: '1px solid #e8eaf0', minWidth: '180px'
+      boxShadow: '0 4px 20px rgba(0,0,0,0.12)', border: '1px solid #dce5e4', minWidth: '180px'
     }}>
-      <p style={{ margin: '0 0 8px', fontWeight: 700, fontSize: '0.82rem', color: '#1a1a2e' }}>{label}</p>
+      <p style={{ margin: '0 0 8px', fontWeight: 700, fontSize: '0.82rem', color: '#172b2a' }}>{label}</p>
       {payload.map((p, i) => (
         <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '4px' }}>
           <span style={{ fontSize: '0.8rem', color: p.color, fontWeight: 500 }}>{p.name}</span>
-          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1a1a2e' }}>{typeof p.value === 'number' ? p.value.toFixed(1) : p.value}</span>
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#172b2a' }}>{typeof p.value === 'number' ? p.value.toFixed(1) : p.value}</span>
         </div>
       ))}
     </div>
@@ -271,12 +271,12 @@ const Forecasting = () => {
 
   return (
     <Layout>
-      <div style={{ padding: '32px', flex: 1, background: '#f1f3f9', minHeight: '100vh' }}>
+      <div style={{ padding: '32px', flex: 1, background: '#f4f7f7', minHeight: '100vh' }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px' }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800, color: '#1a1a2e' }}>AI Forecasting Module</h1>
-            <p style={{ margin: '4px 0 0', color: '#8d9ab5', fontSize: '0.875rem' }}>Advanced Predictive Analytics & Demand Planning</p>
+            <h1 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800, color: '#172b2a' }}>AI Forecasting Module</h1>
+            <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.875rem' }}>Advanced Predictive Analytics & Demand Planning</p>
             <div style={{ marginTop: '10px' }}>
               <StatusBadge aiStatus={aiStatus} />
             </div>
@@ -287,9 +287,9 @@ const Forecasting = () => {
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
               padding: '12px 24px', border: 'none', borderRadius: '10px',
-              background: predicting ? '#a5b4fc' : 'linear-gradient(135deg, #4361ee, #7209b7)',
+              background: predicting ? '#527d79' : 'linear-gradient(135deg, #0f766e, #115e59)',
               color: 'white', fontSize: '0.9rem', fontWeight: 700, cursor: predicting ? 'not-allowed' : 'pointer',
-              boxShadow: predicting ? 'none' : '0 4px 16px rgba(67,97,238,0.4)'
+              boxShadow: predicting ? 'none' : '0 4px 16px rgba(15,118,110,0.4)'
             }}
           >
             {predicting ? (
@@ -314,24 +314,24 @@ const Forecasting = () => {
           <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: trainMsg.startsWith('✅') ? '#dcfce7' : '#fee2e2', color: trainMsg.startsWith('✅') ? '#166534' : '#991b1b', fontSize: '0.85rem' }}>{trainMsg}</div>
         )}
         {predictMsg && (
-          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: predictMsg.startsWith('✅') ? '#dbeafe' : '#fee2e2', color: predictMsg.startsWith('✅') ? '#1e40af' : '#991b1b', fontSize: '0.85rem' }}>{predictMsg}</div>
+          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: predictMsg.startsWith('✅') ? '#ccfbf1' : '#fee2e2', color: predictMsg.startsWith('✅') ? '#115e59' : '#991b1b', fontSize: '0.85rem' }}>{predictMsg}</div>
         )}
 
         {/* Row 1: Parameters + Seasonality */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '20px', marginBottom: '20px' }}>
           {/* Forecast Parameters */}
-          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eaf0', padding: '28px' }}>
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #dce5e4', padding: '28px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#4361ee" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/></svg>
-              <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#1a1a2e' }}>Forecast Parameters</h2>
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#d97706" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/></svg>
+              <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#172b2a' }}>Forecast Parameters</h2>
             </div>
 
             <div style={{ marginBottom: '20px' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5a6480', marginBottom: '8px' }}>Target Product</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: '8px' }}>Target Product</label>
               <select
                 value={selectedProductId}
                 onChange={e => setSelectedProductId(parseInt(e.target.value))}
-                style={{ width: '100%', padding: '12px 16px', border: '1.5px solid #e8eaf0', borderRadius: '10px', fontSize: '0.875rem', background: 'white', color: '#1a1a2e', outline: 'none', cursor: 'pointer' }}
+                style={{ width: '100%', padding: '12px 16px', border: '1.5px solid #dce5e4', borderRadius: '10px', fontSize: '0.875rem', background: 'white', color: '#172b2a', outline: 'none', cursor: 'pointer' }}
               >
                 {products.map(p => (
                   <option key={p.id} value={p.id}>
@@ -342,8 +342,8 @@ const Forecasting = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5a6480', marginBottom: '8px' }}>Forecast Horizon</label>
-              <div style={{ display: 'flex', background: '#f1f3f9', borderRadius: '10px', padding: '4px', gap: '4px' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: '8px' }}>Forecast Horizon</label>
+              <div style={{ display: 'flex', background: '#f4f7f7', borderRadius: '10px', padding: '4px', gap: '4px' }}>
                 <HorizonButton days={7} label="7 Days" selected={horizon === 7} onClick={setHorizon} />
                 <HorizonButton days={30} label="30 Days" selected={horizon === 30} onClick={setHorizon} />
                 <HorizonButton days={90} label="90 Days" selected={horizon === 90} onClick={setHorizon} />
@@ -352,26 +352,26 @@ const Forecasting = () => {
 
             {/* Admin: Train Model button */}
             {isAdmin && (
-              <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid #f0f0f8' }}>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5a6480', marginBottom: '8px' }}>Model Management (Admin)</label>
+              <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid #e8eeed' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: '8px' }}>Model Management (Admin)</label>
                 <button
                   onClick={handleTrain}
                   disabled={training}
                   style={{
-                    width: '100%', padding: '10px', border: '1.5px solid #4361ee', borderRadius: '10px',
-                    background: 'white', color: '#4361ee', fontSize: '0.875rem', fontWeight: 600,
+                    width: '100%', padding: '10px', border: '1.5px solid #0f766e', borderRadius: '10px',
+                    background: 'white', color: '#0f766e', fontSize: '0.875rem', fontWeight: 600,
                     cursor: training ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                     opacity: training ? 0.6 : 1
                   }}
                 >
                   {training ? (
                     <>
-                      <div style={{ width: '14px', height: '14px', border: '2px solid #c7d2fe', borderTop: '2px solid #4361ee', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                      <div style={{ width: '14px', height: '14px', border: '2px solid #99f6e4', borderTop: '2px solid #0f766e', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
                       Training XGBoost...
                     </>
                   ) : '🧠 Train / Retrain Model'}
                 </button>
-                <p style={{ margin: '6px 0 0', fontSize: '0.72rem', color: '#b0bac9' }}>
+                <p style={{ margin: '6px 0 0', fontSize: '0.72rem', color: '#64748b' }}>
                   Trains XGBoost on all historical sales data. Takes 10–30 seconds.
                 </p>
               </div>
@@ -379,19 +379,19 @@ const Forecasting = () => {
           </div>
 
           {/* Seasonality Card */}
-          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eaf0', padding: '28px' }}>
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #dce5e4', padding: '28px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#f97316" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#1a1a2e' }}>Seasonality Impact</h3>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#172b2a' }}>Seasonality Impact</h3>
             </div>
-            <p style={{ margin: '0 0 16px', fontSize: '0.85rem', color: '#5a6480', lineHeight: 1.6 }}>
+            <p style={{ margin: '0 0 16px', fontSize: '0.85rem', color: '#475569', lineHeight: 1.6 }}>
               {getSeasonalityInsight()}
             </p>
             {forecastData && (
-              <div style={{ background: '#f7f8ff', borderRadius: '10px', padding: '14px' }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#8d9ab5', marginBottom: '8px', textTransform: 'uppercase' }}>Reorder Suggestion</div>
-                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#4361ee' }}>{forecastData.suggested_reorder} units</div>
-                <div style={{ fontSize: '0.75rem', color: '#8d9ab5', marginTop: '4px' }}>
+              <div style={{ background: '#f0fdfa', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', marginBottom: '8px', textTransform: 'uppercase' }}>Reorder Suggestion</div>
+                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0f766e' }}>{forecastData.suggested_reorder} units</div>
+                <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}>
                   Forecasted demand: {parseFloat(forecastData.total_predicted_demand).toFixed(0)} units over {horizon} days
                 </div>
               </div>
@@ -400,23 +400,23 @@ const Forecasting = () => {
         </div>
 
         {/* Row 2: Chart */}
-        <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eaf0', padding: '28px', marginBottom: '20px' }}>
+        <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #dce5e4', padding: '28px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-            <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#1a1a2e' }}>Demand Forecast vs Historical Sales</h2>
+            <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#172b2a' }}>Demand Forecast vs Historical Sales</h2>
             <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#8d9ab5' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#94a3b8', display: 'inline-block' }} />
+              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#64748b' }}>
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#0f766e', display: 'inline-block' }} />
                 Historical
               </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#8d9ab5' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4361ee', display: 'inline-block' }} />
+              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#64748b' }}>
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#d97706', display: 'inline-block' }} />
                 Predicted
               </span>
             </div>
           </div>
 
           {chartData.length === 0 ? (
-            <div style={{ height: '280px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#b0bac9' }}>
+            <div style={{ height: '280px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
               <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" style={{ marginBottom: '12px' }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
@@ -428,33 +428,33 @@ const Forecasting = () => {
               <AreaChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
                 <defs>
                   <linearGradient id="histGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#94a3b8" stopOpacity={0.05} />
+                    <stop offset="5%" stopColor="#0f766e" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#0f766e" stopOpacity={0.05} />
                   </linearGradient>
                   <linearGradient id="predGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4361ee" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#4361ee" stopOpacity={0.05} />
+                    <stop offset="5%" stopColor="#d97706" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#d97706" stopOpacity={0.05} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f8" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#8d9ab5' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#8d9ab5' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e8eeed" />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <ReferenceLine
                   x={salesHistory.length > 0 ? `W1` : undefined}
-                  stroke="#1a1a2e"
+                  stroke="#172b2a"
                   strokeWidth={2}
-                  label={{ value: 'TODAY', fill: 'white', fontSize: 10, fontWeight: 700, background: '#1a1a2e' }}
+                  label={{ value: 'TODAY', fill: 'white', fontSize: 10, fontWeight: 700, background: '#172b2a' }}
                 />
                 <Area
                   type="monotone" dataKey="historical"
-                  name="Historical" stroke="#94a3b8" strokeWidth={2.5}
+                  name="Historical" stroke="#0f766e" strokeWidth={2.5}
                   fill="url(#histGrad)" connectNulls={false}
                   dot={false} activeDot={{ r: 4 }}
                 />
                 <Area
                   type="monotone" dataKey="predicted"
-                  name="Predicted" stroke="#4361ee" strokeWidth={2.5}
+                  name="Predicted" stroke="#d97706" strokeWidth={2.5}
                   strokeDasharray="6 3" fill="url(#predGrad)"
                   connectNulls={false} dot={false} activeDot={{ r: 4 }}
                 />
@@ -466,16 +466,16 @@ const Forecasting = () => {
         {/* Row 3: Metrics + Forecast Table */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
           {/* Model Metrics */}
-          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eaf0', padding: '28px' }}>
-            <h2 style={{ margin: '0 0 20px', fontSize: '1.1rem', fontWeight: 700, color: '#1a1a2e' }}>Model Performance Metrics</h2>
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #dce5e4', padding: '28px' }}>
+            <h2 style={{ margin: '0 0 20px', fontSize: '1.1rem', fontWeight: 700, color: '#172b2a' }}>Model Performance Metrics</h2>
             {metrics ? (
               <>
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                  <MetricCard label="MAE" value={metrics.mae} color="#4361ee" icon="📉" />
+                  <MetricCard label="MAE" value={metrics.mae} color="#0f766e" icon="📉" />
                   <MetricCard label="RMSE" value={metrics.rmse} color="#f97316" icon="📊" />
                   <MetricCard label="R² Score" value={metrics.r2} color="#10b981" icon="✅" />
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#b0bac9' }}>
+                <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
                   Trained: {metrics.trained_at ? new Date(metrics.trained_at).toLocaleString() : 'N/A'} ·
                   Samples: {metrics.train_samples} train / {metrics.test_samples} test
                 </div>
@@ -490,7 +490,7 @@ const Forecasting = () => {
                 )}
               </>
             ) : (
-              <div style={{ padding: '32px 0', textAlign: 'center', color: '#b0bac9' }}>
+              <div style={{ padding: '32px 0', textAlign: 'center', color: '#64748b' }}>
                 <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600 }}>Model not trained yet</p>
                 {isAdmin && <p style={{ margin: '6px 0 0', fontSize: '0.8rem' }}>Use the Train button to train the XGBoost model.</p>}
               </div>
@@ -498,27 +498,27 @@ const Forecasting = () => {
           </div>
 
           {/* Forecast Summary Table */}
-          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #e8eaf0', padding: '28px' }}>
-            <h2 style={{ margin: '0 0 20px', fontSize: '1.1rem', fontWeight: 700, color: '#1a1a2e' }}>Forecast Summary</h2>
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #dce5e4', padding: '28px' }}>
+            <h2 style={{ margin: '0 0 20px', fontSize: '1.1rem', fontWeight: 700, color: '#172b2a' }}>Forecast Summary</h2>
             {forecastData?.predictions?.length > 0 ? (
               <div style={{ maxHeight: '220px', overflowY: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ background: '#f8f9fc' }}>
-                      <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: '#8d9ab5', borderBottom: '1px solid #f0f0f8' }}>Date</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'right', fontSize: '0.75rem', fontWeight: 600, color: '#8d9ab5', borderBottom: '1px solid #f0f0f8' }}>Predicted</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'right', fontSize: '0.75rem', fontWeight: 600, color: '#8d9ab5', borderBottom: '1px solid #f0f0f8' }}>Range</th>
-                      <th style={{ padding: '8px 12px', textAlign: 'center', fontSize: '0.75rem', fontWeight: 600, color: '#8d9ab5', borderBottom: '1px solid #f0f0f8' }}>Promo</th>
+                    <tr style={{ background: '#f4f7f7' }}>
+                      <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: '#64748b', borderBottom: '1px solid #e8eeed' }}>Date</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', fontSize: '0.75rem', fontWeight: 600, color: '#64748b', borderBottom: '1px solid #e8eeed' }}>Predicted</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'right', fontSize: '0.75rem', fontWeight: 600, color: '#64748b', borderBottom: '1px solid #e8eeed' }}>Range</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'center', fontSize: '0.75rem', fontWeight: 600, color: '#64748b', borderBottom: '1px solid #e8eeed' }}>Promo</th>
                     </tr>
                   </thead>
                   <tbody>
                     {forecastData.predictions.slice(0, 30).map((row, i) => (
-                      <tr key={i} style={{ borderBottom: '1px solid #f8f9fc' }}>
-                        <td style={{ padding: '7px 12px', fontSize: '0.8rem', color: '#5a6480' }}>{row.date || row.forecast_date}</td>
-                        <td style={{ padding: '7px 12px', textAlign: 'right', fontSize: '0.8rem', fontWeight: 700, color: '#1a1a2e' }}>
+                      <tr key={i} style={{ borderBottom: '1px solid #f4f7f7' }}>
+                        <td style={{ padding: '7px 12px', fontSize: '0.8rem', color: '#475569' }}>{row.date || row.forecast_date}</td>
+                        <td style={{ padding: '7px 12px', textAlign: 'right', fontSize: '0.8rem', fontWeight: 700, color: '#172b2a' }}>
                           {typeof row.predicted_demand === 'number' ? row.predicted_demand.toFixed(1) : parseFloat(row.predicted_demand).toFixed(1)}
                         </td>
-                        <td style={{ padding: '7px 12px', textAlign: 'right', fontSize: '0.75rem', color: '#8d9ab5' }}>
+                        <td style={{ padding: '7px 12px', textAlign: 'right', fontSize: '0.75rem', color: '#64748b' }}>
                           {parseFloat(row.ci_lower || row.confidence_interval_lower || 0).toFixed(1)} – {parseFloat(row.ci_upper || row.confidence_interval_upper || 0).toFixed(1)}
                         </td>
                         <td style={{ padding: '7px 12px', textAlign: 'center' }}>
@@ -530,7 +530,7 @@ const Forecasting = () => {
                 </table>
               </div>
             ) : (
-              <div style={{ padding: '32px 0', textAlign: 'center', color: '#b0bac9' }}>
+              <div style={{ padding: '32px 0', textAlign: 'center', color: '#64748b' }}>
                 <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600 }}>No forecast generated yet</p>
                 <p style={{ margin: '6px 0 0', fontSize: '0.8rem' }}>Click "Generate Forecast" to see daily predictions here.</p>
               </div>

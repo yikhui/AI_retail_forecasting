@@ -13,7 +13,7 @@ const db = { connect: async () => client, async query(sql, args) {
 require.cache[require.resolve('../config/db')] = { exports: db };
 const controller = require('../controllers/productController');
 const response = () => ({ code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } });
-const product = () => ({ product_name: ' TV ', brand: 'Acme', category: 'Electrical', unit_price: '0.00', current_stock: '0', minimum_stock: '0', supplier: 'Supply', last_restock_date: '2020-02-29' });
+const product = () => ({ sku: 'ACME-TV-55', product_name: ' TV ', brand: 'Acme', category: 'Electrical', unit_price: '0.00', current_stock: '0', minimum_stock: '0', supplier: 'Supply', last_restock_date: '2020-02-29' });
 async function invoke(method, body = {}, params = {}, query = {}) { calls = []; const res = response(); await controller[method]({ body, params, query }, res); return res; }
 test('create persists all fields, zero values, and commits product and inventory together', async () => {
     const res = await invoke('createProduct', product());
@@ -52,7 +52,7 @@ test('search and combined filters apply to both data and count before pagination
     assert.equal(res.code, 200); assert.deepEqual(res.body.pagination, { total: 21, page: 2, limit: 10, totalPages: 3 });
     assert.deepEqual(calls[0].args, ['%12%', 'Electrical', 0, 100, '%Supply%', 10, 10]);
     assert.deepEqual(calls[1].args, calls[0].args.slice(0, -2));
-    for (const call of calls) { assert.ok(call.sql.includes('LEFT JOIN inventory')); assert.ok(call.sql.includes('p.id::text ILIKE')); assert.ok(call.sql.includes('COALESCE(i.quantity_in_stock, 0) <')); }
+    for (const call of calls) { assert.ok(call.sql.includes('LEFT JOIN inventory')); assert.ok(call.sql.includes('p.sku ILIKE')); assert.ok(call.sql.includes('COALESCE(i.quantity_in_stock, 0) <')); }
     assert.equal(res.body.data[0].last_restock_date, '2020-02-29');
     for (const stockFilter of ['ok', 'out']) { await invoke('getProducts', {}, {}, { stockFilter }); assert.ok(calls[0].sql.includes('COALESCE(i.quantity_in_stock, 0)')); }
 });
@@ -78,4 +78,55 @@ test('product routes enforce authentication, manager access and admin-only delet
         const form = new FormData(); for (const [key, value] of Object.entries(product())) form.append(key, value);
         assert.equal((await fetch(base, { method: 'POST', headers: { authorization: 'Store Manager' }, body: form })).status, 201);
     } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
+test('create uses supplied SKU while ignoring caller supplied database IDs', async () => {
+    const res = await invoke('createProduct', { ...product(), sku: 'ACME-TV-55', id: 999, product_id: 999 });
+    assert.equal(res.code, 201);
+    const insert = calls.find(c => c.sql.includes('INSERT INTO products'));
+    assert.equal(insert.args[6], 'ACME-TV-55');
+    assert.ok(!insert.args.includes(999));
+    assert.ok(!insert.sql.includes('(id,'));
+    assert.equal((await invoke('createProduct', { ...product(), sku: 'bad sku' })).code, 400);
+});
+const productCsv = 'sku,product_name,brand,category,unit_price,current_stock,minimum_stock\nACME-TV-55,TV,Acme,Electrical,10.00,0,0\n';
+async function importCsv(text) {
+    calls = []; const res = response();
+    await controller.importProducts({ file: { buffer: Buffer.from(text) } }, res);
+    return res;
+}
+test('product CSV creates products and inventory together with generated IDs', async () => {
+    let res = await importCsv(productCsv);
+    assert.equal(res.code, 201); assert.equal(res.body.importedRows, 1);
+    assert.ok(calls.some(c => c.sql === 'COMMIT'));
+    assert.deepEqual(calls.find(c => c.sql.includes('INSERT INTO inventory')).args, [12, 0, 0, null]);
+    assert.equal(calls.find(c => c.sql.includes('INSERT INTO products')).args[5], 'ACME-TV-55');
+    res = await importCsv(productCsv.replace('ACME-TV-55', ''));
+    assert.equal(res.code, 400);
+    assert.equal(calls.length, 0);
+});
+test('product CSV rejects invalid and duplicate SKUs before writes and rolls back failures', async () => {
+    for (const csv of [productCsv + 'ACME-TV-55,Other,Acme,Electrical,10,1,1', productCsv.replace('10.00', '-1'), productCsv.replace('sku,', 'id,')]) {
+        const res = await importCsv(csv); assert.equal(res.code, 400); assert.equal(calls.length, 0);
+    }
+    failInventory = true;
+    try {
+        const res = await importCsv(productCsv); assert.equal(res.code, 500);
+        assert.ok(calls.some(c => c.sql === 'ROLLBACK')); assert.ok(!calls.some(c => c.sql === 'COMMIT'));
+        assert.equal(calls.at(-1).sql, 'RELEASE');
+    } finally { failInventory = false; }
+});
+
+test('SKU must be entered for creation and can be updated without changing database ID', async () => {
+    for (const sku of [undefined, null, '', '   ']) {
+        const res = await invoke('createProduct', { ...product(), sku });
+        assert.equal(res.code, 400); assert.equal(calls.length, 0);
+    }
+    const res = await invoke('updateProduct', { sku: 'USER-TV-55' }, { id: '12' });
+    assert.equal(res.code, 200);
+    const update = calls.find(c => c.sql.includes('UPDATE products'));
+    assert.equal(update.args[6], '12'); assert.equal(update.args[7], 'USER-TV-55');
+    assert.ok(update.sql.includes('sku       = COALESCE($8, sku)'));
+    const missingHeader = await importCsv(productCsv.replace('sku,', '').replace('ACME-TV-55,', ''));
+    assert.equal(missingHeader.code, 400); assert.equal(calls.length, 0);
 });

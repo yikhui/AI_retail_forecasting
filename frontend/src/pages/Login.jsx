@@ -28,27 +28,27 @@ const Login = () => {
   if (user) return <Navigate to="/dashboard" replace />;
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', position: 'relative', overflow: 'hidden', background: 'linear-gradient(135deg, #eef2ff 0%, #ffffff 50%, #faf5ff 100%)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', position: 'relative', overflow: 'hidden', background: 'linear-gradient(135deg, #e6f4f1 0%, #ffffff 50%, #f1f5f9 100%)' }}>
       {/* Decorative blobs */}
-      <div style={{ position: 'absolute', top: '-15%', left: '-10%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '500px', height: '500px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '-15%', left: '-10%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(15,118,110,0.18) 0%, transparent 70%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '500px', height: '500px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(71,85,105,0.15) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
       <div style={{ width: '100%', maxWidth: '420px', position: 'relative', zIndex: 1, animation: 'fadeSlideUp 0.4s ease-out' }}>
         <style>{`@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } } @keyframes spin { to { transform: rotate(360deg); } }`}</style>
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '64px', borderRadius: '20px', background: 'linear-gradient(135deg, #6366f1, #7c3aed)', boxShadow: '0 12px 32px rgba(99,102,241,0.4)', marginBottom: '16px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '64px', borderRadius: '20px', background: 'linear-gradient(135deg, #0f766e, #115e59)', boxShadow: '0 12px 32px rgba(15,118,110,0.4)', marginBottom: '16px' }}>
             <svg style={{ width: '32px', height: '32px', color: 'white' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1e1b4b', margin: '0 0 6px' }}>AI Retail Forecasting</h1>
-          <p style={{ color: '#9ca3af', fontSize: '0.9rem', margin: 0 }}>Sign in to your account to continue</p>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#172b2a', margin: '0 0 6px' }}>AI Retail Forecasting</h1>
+          <p style={{ color: '#64748b', fontSize: '0.9rem', margin: 0 }}>Sign in to your account to continue</p>
         </div>
 
         {/* Card */}
-        <div style={{ background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderRadius: '24px', padding: '36px', border: '1px solid rgba(255,255,255,0.7)', boxShadow: '0 20px 60px rgba(99,102,241,0.12), 0 4px 20px rgba(0,0,0,0.06)' }}>
+        <div style={{ background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderRadius: '24px', padding: '36px', border: '1px solid rgba(255,255,255,0.7)', boxShadow: '0 20px 60px rgba(15,118,110,0.12), 0 4px 20px rgba(0,0,0,0.06)' }}>
           <form onSubmit={handleSubmit}>
             {/* Username */}
             <div style={{ marginBottom: '20px' }}>
@@ -57,7 +57,7 @@ const Login = () => {
               </label>
               <div style={{ position: 'relative' }}>
                 <div style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
-                  <svg style={{ width: '18px', height: '18px', color: '#9ca3af' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg style={{ width: '18px', height: '18px', color: '#64748b' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
                 </div>
@@ -65,9 +65,9 @@ const Login = () => {
                   type="email" autoComplete="username" required
                   value={username} onChange={e => setUsername(e.target.value)}
                   placeholder="Enter your email"
-                  style={{ width: '100%', padding: '12px 12px 12px 42px', border: '1.5px solid #e5e7eb', borderRadius: '12px', fontSize: '0.9rem', background: '#f9fafb', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', transition: 'border-color 0.15s' }}
-                  onFocus={e => { e.target.style.borderColor = '#6366f1'; e.target.style.background = 'white'; }}
-                  onBlur={e => { e.target.style.borderColor = '#e5e7eb'; e.target.style.background = '#f9fafb'; }}
+                  style={{ width: '100%', padding: '12px 12px 12px 42px', border: '1.5px solid #dce5e4', borderRadius: '12px', fontSize: '0.9rem', background: '#f9fafb', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', transition: 'border-color 0.15s' }}
+                  onFocus={e => { e.target.style.borderColor = '#0f766e'; e.target.style.background = 'white'; }}
+                  onBlur={e => { e.target.style.borderColor = '#dce5e4'; e.target.style.background = '#f9fafb'; }}
                 />
               </div>
             </div>
@@ -79,7 +79,7 @@ const Login = () => {
               </label>
               <div style={{ position: 'relative' }}>
                 <div style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
-                  <svg style={{ width: '18px', height: '18px', color: '#9ca3af' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg style={{ width: '18px', height: '18px', color: '#64748b' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
                 </div>
@@ -87,14 +87,14 @@ const Login = () => {
                   type={showPassword ? 'text' : 'password'} autoComplete="current-password" required
                   value={password} onChange={e => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  style={{ width: '100%', padding: '12px 44px 12px 42px', border: '1.5px solid #e5e7eb', borderRadius: '12px', fontSize: '0.9rem', background: '#f9fafb', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', transition: 'border-color 0.15s' }}
-                  onFocus={e => { e.target.style.borderColor = '#6366f1'; e.target.style.background = 'white'; }}
-                  onBlur={e => { e.target.style.borderColor = '#e5e7eb'; e.target.style.background = '#f9fafb'; }}
+                  style={{ width: '100%', padding: '12px 44px 12px 42px', border: '1.5px solid #dce5e4', borderRadius: '12px', fontSize: '0.9rem', background: '#f9fafb', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', transition: 'border-color 0.15s' }}
+                  onFocus={e => { e.target.style.borderColor = '#0f766e'; e.target.style.background = 'white'; }}
+                  onBlur={e => { e.target.style.borderColor = '#dce5e4'; e.target.style.background = '#f9fafb'; }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(v => !v)}
-                  style={{ position: 'absolute', right: '13px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', padding: '2px' }}
+                  style={{ position: 'absolute', right: '13px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', padding: '2px' }}
                 >
                   {showPassword
                     ? <svg style={{ width: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
@@ -117,7 +117,7 @@ const Login = () => {
             {/* Submit Button */}
             <button
               type="submit" disabled={isLoading}
-              style={{ width: '100%', padding: '13px', borderRadius: '12px', border: 'none', background: isLoading ? '#a5b4fc' : 'linear-gradient(135deg, #6366f1, #7c3aed)', color: 'white', fontWeight: 700, fontSize: '1rem', cursor: isLoading ? 'not-allowed' : 'pointer', boxShadow: isLoading ? 'none' : '0 6px 20px rgba(99,102,241,0.4)', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', fontFamily: 'inherit' }}
+              style={{ width: '100%', padding: '13px', borderRadius: '12px', border: 'none', background: isLoading ? '#527d79' : 'linear-gradient(135deg, #0f766e, #115e59)', color: 'white', fontWeight: 700, fontSize: '1rem', cursor: isLoading ? 'not-allowed' : 'pointer', boxShadow: isLoading ? 'none' : '0 6px 20px rgba(15,118,110,0.4)', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', fontFamily: 'inherit' }}
               onMouseOver={e => { if (!isLoading) e.currentTarget.style.transform = 'translateY(-1px)'; }}
               onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; }}
             >

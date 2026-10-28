@@ -80,21 +80,21 @@ const Layout = ({ children }) => {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#f1f3f9', fontFamily: 'Inter, sans-serif' }}>
+    <div className="app-layout" style={{ display: 'flex', minHeight: '100vh', background: '#f4f7f7', fontFamily: 'Inter, sans-serif' }}>
       {/* ── Sidebar ── */}
-      <aside style={{ width: '210px', minWidth: '210px', background: 'white', borderRight: '1px solid #e8eaf0', display: 'flex', flexDirection: 'column', position: 'fixed', top: 0, bottom: 0, left: 0, zIndex: 30, overflowY: 'auto' }}>
+      <aside className="app-sidebar" style={{ width: '210px', minWidth: '210px', background: 'white', borderRight: '1px solid #dce5e4', display: 'flex', flexDirection: 'column', position: 'fixed', top: 0, bottom: 0, left: 0, zIndex: 30, overflowY: 'auto' }}>
 
         {/* Logo */}
-        <div style={{ padding: '24px 20px 20px', borderBottom: '1px solid #f0f0f5' }}>
+        <div style={{ padding: '24px 20px 20px', borderBottom: '1px solid #e8eeed' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #4361ee, #3a0ca3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #0f766e, #134e4a)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="2.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
               </svg>
             </div>
             <div>
-              <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#1a1a2e', lineHeight: 1.2 }}>RetailAI Pro</div>
-              <div style={{ fontSize: '0.7rem', color: '#7b8ab8', fontWeight: 500 }}>Enterprise Forecast</div>
+              <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#172b2a', lineHeight: 1.2 }}>RetailAI Pro</div>
+              <div style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 500 }}>Enterprise Forecast</div>
             </div>
           </div>
         </div>
@@ -111,22 +111,22 @@ const Layout = ({ children }) => {
                     padding: '9px 12px', borderRadius: '8px',
                     textDecoration: 'none', fontWeight: isActive ? 600 : 500,
                     fontSize: '0.875rem', transition: 'all 0.15s',
-                    background: isActive ? '#eef0fd' : 'transparent',
-                    color: isActive ? '#4361ee' : '#5a6480',
+                    background: isActive ? '#ccfbf1' : 'transparent',
+                    color: isActive ? '#0f766e' : '#475569',
                   }}>
-                    <span style={{ color: isActive ? '#4361ee' : '#8d9ab5', display: 'flex' }}>{item.icon}</span>
+                    <span style={{ color: isActive ? '#0f766e' : '#64748b', display: 'flex' }}>{item.icon}</span>
                     {item.label}
                   </Link>
                 ) : (
                   <div style={{
                     display: 'flex', alignItems: 'center', gap: '10px',
                     padding: '9px 12px', borderRadius: '8px',
-                    fontWeight: 500, fontSize: '0.875rem', color: '#b0bac9',
+                    fontWeight: 500, fontSize: '0.875rem', color: '#64748b',
                     cursor: 'not-allowed', userSelect: 'none',
                   }}
                     title="Coming soon"
                   >
-                    <span style={{ color: '#c5cde0', display: 'flex' }}>{item.icon}</span>
+                    <span style={{ color: '#cbd5e1', display: 'flex' }}>{item.icon}</span>
                     {item.label}
                   </div>
                 )}
@@ -136,7 +136,7 @@ const Layout = ({ children }) => {
         </nav>
 
         {/* User + Logout */}
-        <div style={{ padding: '16px', borderTop: '1px solid #f0f0f5' }}>
+        <div style={{ padding: '16px', borderTop: '1px solid #e8eeed' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
             <div 
               onClick={handleAvatarClick}
@@ -144,9 +144,9 @@ const Layout = ({ children }) => {
               title="Click to change profile picture"
             >
               {user?.image_url ? (
-                <img src={user.image_url} alt="User" style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '1px solid #e8eaf0' }} />
+                <img src={user.image_url} alt="User" style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '1px solid #dce5e4' }} />
               ) : (
-                <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #4361ee, #7209b7)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: '0.9rem', flexShrink: 0 }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #0f766e, #115e59)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: '0.9rem', flexShrink: 0 }}>
                   {(user?.username || 'U')[0].toUpperCase()}
                 </div>
               )}
@@ -164,14 +164,14 @@ const Layout = ({ children }) => {
               onChange={handleFileChange}
             />
             <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontWeight: 600, fontSize: '0.825rem', color: '#1a1a2e', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.username || 'User'}</div>
-              <div style={{ fontSize: '0.72rem', color: '#8d9ab5' }}>{user?.role}</div>
+              <div style={{ fontWeight: 600, fontSize: '0.825rem', color: '#172b2a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.username || 'User'}</div>
+              <div style={{ fontSize: '0.72rem', color: '#64748b' }}>{user?.role}</div>
             </div>
           </div>
           <button onClick={handleLogout}
-            style={{ width: '100%', padding: '7px 12px', borderRadius: '8px', border: '1px solid #e8eaf0', background: 'white', color: '#5a6480', fontSize: '0.8rem', fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'all 0.15s' }}
-            onMouseOver={e => { e.currentTarget.style.background = '#f7f8ff'; e.currentTarget.style.color = '#4361ee'; }}
-            onMouseOut={e => { e.currentTarget.style.background = 'white'; e.currentTarget.style.color = '#5a6480'; }}
+            style={{ width: '100%', padding: '7px 12px', borderRadius: '8px', border: '1px solid #dce5e4', background: 'white', color: '#475569', fontSize: '0.8rem', fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'all 0.15s' }}
+            onMouseOver={e => { e.currentTarget.style.background = '#f0fdfa'; e.currentTarget.style.color = '#0f766e'; }}
+            onMouseOut={e => { e.currentTarget.style.background = 'white'; e.currentTarget.style.color = '#475569'; }}
           >
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
             Sign Out
@@ -180,7 +180,7 @@ const Layout = ({ children }) => {
       </aside>
 
       {/* ── Main Content ── */}
-      <div style={{ flex: 1, marginLeft: '210px', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div className="app-main" style={{ flex: 1, minWidth: 0, marginLeft: '210px', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         {children}
       </div>
     </div>

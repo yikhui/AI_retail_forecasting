@@ -3,6 +3,7 @@ const db = require('../config/db');
 const validId = id => /^\d+$/.test(String(id)) && Number.isInteger(Number(id)) && Number(id) > 0 && Number(id) <= 2147483647;
 function validateProduct(body, partial = false) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) return 'Product fields are required';
+    if ((!partial || body.sku !== undefined) && (typeof body.sku !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(body.sku))) return 'Invalid SKU: use 1 to 64 letters, numbers, dots, underscores or hyphens';
     for (const [field, max] of [['product_name', 255], ['brand', 100], ['category', 100]]) {
         if (partial && body[field] === undefined) continue;
         if (typeof body[field] !== 'string' || !body[field].trim() || body[field].trim().length > max) return `${field} must contain 1 to ${max} characters`;
@@ -39,7 +40,7 @@ exports.getProducts = async (req, res) => {
         const bind = value => { filterParams.push(value); return '$' + filterParams.length; };
         if (search) {
             const param = bind('%' + search + '%');
-            conditions += ' AND (p.name ILIKE ' + param + ' OR p.brand ILIKE ' + param + ' OR p.id::text ILIKE ' + param + ')';
+            conditions += ' AND (p.name ILIKE ' + param + ' OR p.brand ILIKE ' + param + ' OR p.sku ILIKE ' + param + ')';
         }
         if (category) conditions += ' AND p.category = ' + bind(category);
         for (const [value, operator] of [[minPrice, '>='], [maxPrice, '<=']]) {
@@ -57,7 +58,7 @@ exports.getProducts = async (req, res) => {
         if (supplierFilter) conditions += ' AND p.supplier ILIKE ' + bind('%' + supplierFilter + '%');
 
         const dataQuery = `
-            SELECT p.id, p.name as product_name, p.brand, p.category, p.description,
+            SELECT p.id, p.sku, p.name as product_name, p.brand, p.category, p.description,
                    p.price as unit_price, p.supplier, p.image_url,
                    i.quantity_in_stock as current_stock, i.minimum_stock, i.last_restock_date
             FROM products p
@@ -113,8 +114,8 @@ exports.createProduct = async (req, res) => {
         }
 
         const { rows: productResult } = await connection.query(
-            `INSERT INTO products (name, brand, category, price, supplier, image_url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-            [product_name, brand, category, unit_price, supplier || null, image_url || null]
+            `INSERT INTO products (name, brand, category, price, supplier, image_url, sku) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, sku`,
+            [product_name, brand, category, unit_price, supplier || null, image_url || null, req.body.sku]
         );
 
         const productId = productResult[0].id;
@@ -130,11 +131,11 @@ exports.createProduct = async (req, res) => {
         );
 
         await connection.query('COMMIT');
-        res.status(201).json({ message: 'Product created successfully', productId });
+        res.status(201).json({ message: 'Product created successfully', productId, sku: productResult[0].sku });
     } catch (error) {
         if (connection) await connection.query('ROLLBACK');
         console.error('Error creating product:', error);
-        res.status(500).json({ message: 'Server error creating product' });
+        res.status(error.code === '23505' ? 409 : 500).json({ message: error.code === '23505' ? 'SKU already exists' : 'Server error creating product' });
     } finally {
         connection?.release();
     }
@@ -165,7 +166,8 @@ exports.updateProduct = async (req, res) => {
                  category  = COALESCE($3, category),
                  price     = COALESCE($4, price),
                  supplier  = COALESCE($5, supplier),
-                 image_url = COALESCE($6, image_url)
+                 image_url = COALESCE($6, image_url),
+                 sku       = COALESCE($8, sku)
              WHERE id = $7 RETURNING id`,
             [
                 product_name || null,
@@ -174,7 +176,8 @@ exports.updateProduct = async (req, res) => {
                 unit_price !== undefined && unit_price !== '' ? parseFloat(unit_price) : null,
                 supplier !== undefined ? supplier : null,
                 image_url !== undefined ? image_url : null,
-                id
+                id,
+                req.body.sku ?? null
             ]
         );
 
@@ -203,7 +206,7 @@ exports.updateProduct = async (req, res) => {
     } catch (error) {
         if (connection) await connection.query('ROLLBACK');
         console.error('Error updating product:', error);
-        res.status(500).json({ message: 'Server error updating product' });
+        res.status(error.code === '23505' ? 409 : 500).json({ message: error.code === '23505' ? 'SKU already exists' : 'Server error updating product' });
     } finally {
         connection?.release();
     }
@@ -225,4 +228,45 @@ exports.deleteProduct = async (req, res) => {
         console.error('Error deleting product:', error);
         res.status(500).json({ message: 'Server error deleting product' });
     }
+};
+
+// POST /api/products/import: every row succeeds or the entire upload rolls back.
+exports.importProducts = async (req, res) => {
+    if (!req.file) return res.status(400).json({ message: 'Select a CSV file' });
+    let rows;
+    try {
+        const records = require('../utils/salesCsv').parseCsv(new TextDecoder('utf-8', { fatal: true }).decode(req.file.buffer));
+        const headers = records.shift() || [];
+        const allowed = ['sku', 'product_name', 'brand', 'category', 'unit_price', 'supplier', 'current_stock', 'minimum_stock', 'last_restock_date'];
+        if (new Set(headers).size !== headers.length || headers.some(h => !allowed.includes(h)) || ['sku', 'product_name', 'brand', 'category', 'unit_price'].some(h => !headers.includes(h))) throw new Error('Use the product import template headers. Product IDs are generated automatically.');
+        if (!records.length || records.length > 10000) throw new Error('CSV must contain 1 to 10,000 products');
+        const seen = new Set();
+        rows = records.map((values, index) => {
+            if (values.length !== headers.length) throw new Error('Row ' + (index + 2) + ': incorrect column count');
+            const row = Object.fromEntries(headers.map((h, i) => [h, values[i]]));
+            for (const key of ['current_stock', 'minimum_stock']) if (row[key] === '') delete row[key];
+            const error = validateProduct(row);
+            if (error) throw new Error('Row ' + (index + 2) + ': ' + error);
+            if (row.sku && seen.has(row.sku)) throw new Error('Row ' + (index + 2) + ': duplicate SKU');
+            if (row.sku) seen.add(row.sku);
+            return row;
+        });
+    } catch (error) { return res.status(400).json({ message: error.message }); }
+    let client;
+    try {
+        client = await db.connect();
+        await client.query('BEGIN');
+        for (const row of rows) {
+            const { rows: products } = await client.query(
+                "INSERT INTO products (name, brand, category, price, supplier, sku) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
+                [row.product_name, row.brand, row.category, row.unit_price, row.supplier || null, row.sku]);
+            await client.query('INSERT INTO inventory (product_id, quantity_in_stock, minimum_stock, last_restock_date) VALUES ($1,$2,$3,$4)',
+                [products[0].id, Number(row.current_stock ?? 0), Number(row.minimum_stock ?? 10), row.last_restock_date || null]);
+        }
+        await client.query('COMMIT');
+        res.status(201).json({ message: 'Products imported successfully', importedRows: rows.length });
+    } catch (error) {
+        if (client) await client.query('ROLLBACK').catch(() => {});
+        res.status(error.code === '23505' ? 409 : 500).json({ message: error.code === '23505' ? 'SKU already exists. No products imported.' : 'Unable to import products. No products imported.' });
+    } finally { client?.release(); }
 };

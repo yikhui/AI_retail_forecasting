@@ -13,7 +13,7 @@ const Field = ({ label, required, children }) => (
 
 const inputStyle = {
   display: 'block', width: '100%', padding: '9px 12px',
-  border: '1.5px solid #e5e7eb', borderRadius: '10px',
+  border: '1.5px solid #dce5e4', borderRadius: '10px',
   fontSize: '0.875rem', outline: 'none', background: '#fafafa',
   boxSizing: 'border-box', transition: 'border-color 0.15s',
   fontFamily: 'inherit'
@@ -21,7 +21,7 @@ const inputStyle = {
 
 const ProductModal = ({ isOpen, onClose, onSave, product }) => {
   const [formData, setFormData] = useState({
-    product_name: product?.product_name || '', brand: product?.brand || '', category: product?.category || '', unit_price: product?.unit_price ?? '',
+    sku: product?.sku || '', product_name: product?.product_name || '', brand: product?.brand || '', category: product?.category || '', unit_price: product?.unit_price ?? '',
     current_stock: product?.current_stock ?? 0, minimum_stock: product?.minimum_stock ?? 10, supplier: product?.supplier || '', last_restock_date: product?.last_restock_date?.split('T')[0] || ''
   });
   const [imageFile, setImageFile] = useState(null);
@@ -51,7 +51,7 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
       {/* Backdrop */}
       <div
-        style={{ position: 'absolute', inset: 0, background: 'rgba(15,10,40,0.6)', backdropFilter: 'blur(4px)' }}
+        style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)' }}
         onClick={onClose}
       />
 
@@ -70,7 +70,7 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
             <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#111827' }}>
               {product ? '✏️ Edit Product' : '➕ Add New Product'}
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#9ca3af' }}>
+            <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#64748b' }}>
               {product ? `Editing: ${product.product_name}` : 'Fill in the product details below'}
             </p>
           </div>
@@ -89,23 +89,27 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
               <Field label="Product Name" required>
                 <input name="product_name" required value={formData.product_name} onChange={handleChange}
                   style={inputStyle} placeholder="e.g. LG 55 Inch Smart TV"
-                  onFocus={e => e.target.style.borderColor = '#6366f1'}
-                  onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                  onFocus={e => e.target.style.borderColor = '#0f766e'}
+                  onBlur={e => e.target.style.borderColor = '#dce5e4'}
                 />
               </Field>
             </div>
+            <Field label="SKU" required>
+              <input name="sku" value={formData.sku} onChange={handleChange} required maxLength={64}
+                pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}" style={inputStyle} placeholder="e.g. ACME-TV-55" />
+            </Field>
             <Field label="Brand" required>
               <input name="brand" required value={formData.brand} onChange={handleChange}
                 style={inputStyle} placeholder="e.g. LG"
-                onFocus={e => e.target.style.borderColor = '#6366f1'}
-                onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={e => e.target.style.borderColor = '#0f766e'}
+                onBlur={e => e.target.style.borderColor = '#dce5e4'}
               />
             </Field>
             <Field label="Category" required>
               <select name="category" required value={formData.category} onChange={handleChange}
                 style={{ ...inputStyle, background: 'white' }}
-                onFocus={e => e.target.style.borderColor = '#6366f1'}
-                onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={e => e.target.style.borderColor = '#0f766e'}
+                onBlur={e => e.target.style.borderColor = '#dce5e4'}
               >
                 <option value="">Select a category</option>
                 {[...new Set([...CATEGORIES, product?.category].filter(Boolean))].map(c => <option key={c} value={c}>{c}</option>)}
@@ -114,22 +118,22 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
             <Field label="Unit Price (RM)" required>
               <input type="number" step="0.01" min="0" name="unit_price" required value={formData.unit_price} onChange={handleChange}
                 style={inputStyle} placeholder="0.00"
-                onFocus={e => e.target.style.borderColor = '#6366f1'}
-                onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={e => e.target.style.borderColor = '#0f766e'}
+                onBlur={e => e.target.style.borderColor = '#dce5e4'}
               />
             </Field>
             <Field label="Current Stock">
               <input type="number" min="0" step="1" required name="current_stock" value={formData.current_stock} onChange={handleChange}
                 style={inputStyle}
-                onFocus={e => e.target.style.borderColor = '#6366f1'}
-                onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={e => e.target.style.borderColor = '#0f766e'}
+                onBlur={e => e.target.style.borderColor = '#dce5e4'}
               />
             </Field>
             <Field label="Minimum Stock">
               <input type="number" min="0" step="1" required name="minimum_stock" value={formData.minimum_stock} onChange={handleChange}
                 style={inputStyle}
-                onFocus={e => e.target.style.borderColor = '#6366f1'}
-                onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={e => e.target.style.borderColor = '#0f766e'}
+                onBlur={e => e.target.style.borderColor = '#dce5e4'}
               />
             </Field>
             {/* Row 4 */}
@@ -140,7 +144,7 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
                   value={formData.supplier} onChange={handleChange}
                   placeholder="e.g. Acme Corp"
                   style={inputStyle}
-                  onFocus={e => e.target.style.borderColor = '#4361ee'} onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                  onFocus={e => e.target.style.borderColor = '#0f766e'} onBlur={e => e.target.style.borderColor = '#dce5e4'}
                 />
               </Field>
               <Field label="Last Restock Date">
@@ -148,7 +152,7 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
                   name="last_restock_date" type="date"
                   value={formData.last_restock_date} onChange={handleChange}
                   style={inputStyle}
-                  onFocus={e => e.target.style.borderColor = '#4361ee'} onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                  onFocus={e => e.target.style.borderColor = '#0f766e'} onBlur={e => e.target.style.borderColor = '#dce5e4'}
                 />
               </Field>
             </div>
@@ -160,11 +164,11 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
                   name="image" type="file" accept="image/*"
                   onChange={e => setImageFile(e.target.files[0])}
                   style={inputStyle}
-                  onFocus={e => e.target.style.borderColor = '#4361ee'} onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                  onFocus={e => e.target.style.borderColor = '#0f766e'} onBlur={e => e.target.style.borderColor = '#dce5e4'}
                 />
                 {product?.image_url && !imageFile && (
                   <p style={{ marginTop: '8px', fontSize: '0.8rem', color: '#6b7280' }}>
-                    Current image: <a href={product.image_url} target="_blank" rel="noreferrer" style={{ color: '#4361ee' }}>View</a>
+                    Current image: <a href={product.image_url} target="_blank" rel="noreferrer" style={{ color: '#0f766e' }}>View</a>
                   </p>
                 )}
               </Field>
@@ -174,12 +178,12 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
           {/* Footer */}
           <div style={{ padding: '16px 28px 24px', display: 'flex', gap: '12px', justifyContent: 'flex-end', borderTop: '1px solid #f3f4f6' }}>
             <button type="button" onClick={onClose}
-              style={{ padding: '10px 20px', borderRadius: '10px', border: '1.5px solid #e5e7eb', background: 'white', color: '#374151', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer' }}
+              style={{ padding: '10px 20px', borderRadius: '10px', border: '1.5px solid #dce5e4', background: 'white', color: '#374151', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer' }}
             >
               Cancel
             </button>
             <button type="submit" disabled={saving}
-              style={{ padding: '10px 24px', borderRadius: '10px', border: 'none', background: saving ? '#a5b4fc' : 'linear-gradient(135deg, #6366f1, #7c3aed)', color: 'white', fontWeight: 700, fontSize: '0.875rem', cursor: saving ? 'not-allowed' : 'pointer', boxShadow: saving ? 'none' : '0 4px 12px rgba(99,102,241,0.4)', display: 'flex', alignItems: 'center', gap: '8px' }}
+              style={{ padding: '10px 24px', borderRadius: '10px', border: 'none', background: saving ? '#527d79' : 'linear-gradient(135deg, #0f766e, #115e59)', color: 'white', fontWeight: 700, fontSize: '0.875rem', cursor: saving ? 'not-allowed' : 'pointer', boxShadow: saving ? 'none' : '0 4px 12px rgba(15,118,110,0.4)', display: 'flex', alignItems: 'center', gap: '8px' }}
             >
               {saving ? (
                 <>

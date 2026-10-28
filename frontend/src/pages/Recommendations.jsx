@@ -67,7 +67,7 @@ export default function Recommendations() {
         <label htmlFor="recommendation-product">Product</label>
         <select id="recommendation-product" required value={productId} disabled={loading || busy} onChange={event => { setProductId(event.target.value); setResult(null); }}>
           <option value="">{loading ? 'Loading products…' : 'Select a product'}</option>
-          {products.map(product => <option key={product.id} value={product.id}>{product.product_name} (#{product.id})</option>)}
+          {products.map(product => <option key={product.id} value={product.id}>{product.product_name} ({product.sku})</option>)}
         </select>
         <label htmlFor="recommendation-horizon">Forecast period (days)</label>
         <input id="recommendation-horizon" type="number" min="1" max="90" step="1" required value={horizon} disabled={busy} onChange={event => { setHorizon(event.target.value); setResult(null); }} />

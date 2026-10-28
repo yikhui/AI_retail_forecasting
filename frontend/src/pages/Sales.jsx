@@ -17,7 +17,7 @@ export default function Sales() {
   const [listError, setListError] = useState('');
   const [pagination, setPagination] = useState({ total: 0, totalPages: 0 });
   const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({ product_id: '', startDate: '', endDate: '' });
+  const [filters, setFilters] = useState({ sku: '', startDate: '', endDate: '' });
   const [refresh, setRefresh] = useState(0);
   const inputRef = useRef(null);
 
@@ -54,8 +54,8 @@ export default function Sales() {
     <section className="sales-card" aria-labelledby="import-title">
       <h2 id="import-title">Upload historical sales</h2>
       <p>UTF-8 CSV, up to 2 MB and 10,000 rows. One record per product per date.</p>
-      <code>date,product_id,brand,category,units_sold,promotion_flag</code>
-      <p className="sales-muted">Use YYYY-MM-DD dates, existing product IDs and matching brands/categories, nonnegative whole units, and 0 or 1 for promotions. Dates must be today or earlier. Duplicate records are rejected. All rows must pass validation before import.</p>
+      <code>date,sku,brand,category,units_sold,promotion_flag</code>
+      <p className="sales-muted">Use YYYY-MM-DD dates, existing SKUs and matching brands/categories, nonnegative whole units, and 0 or 1 for promotions. Dates must be today or earlier. Duplicate records are rejected. All rows must pass validation before import.</p>
       <p className="sales-muted">Historical imports do not change current stock. Sales amounts use the product’s current price because the CSV has no historical price field.</p>
       <a href="/sales_template.csv" download>Download CSV template</a>
       <div className="sales-actions">
@@ -75,14 +75,14 @@ export default function Sales() {
     <section className="sales-card" aria-labelledby="records-title">
       <h2 id="records-title">Sales records</h2>
       <div className="sales-actions">
-        <label>Product ID <input type="number" min="1" value={filters.product_id} onChange={e => filter('product_id', e.target.value)} /></label>
+        <label>SKU <input type="text" value={filters.sku} onChange={e => filter('sku', e.target.value)} /></label>
         <label>From <input type="date" value={filters.startDate} onChange={e => filter('startDate', e.target.value)} /></label>
         <label>To <input type="date" value={filters.endDate} onChange={e => filter('endDate', e.target.value)} /></label>
-        <button onClick={() => { setLoading(true); setPage(1); setFilters({ product_id: '', startDate: '', endDate: '' }); setRefresh(v => v + 1); }}>Reset / refresh</button>
+        <button onClick={() => { setLoading(true); setPage(1); setFilters({ sku: '', startDate: '', endDate: '' }); setRefresh(v => v + 1); }}>Reset / refresh</button>
       </div>
       {listError ? <p role="alert" className="sales-error">{listError}</p> : loading ? <p role="status">Loading sales…</p> : <>
-        <div className="sales-table-wrap"><table><thead><tr>{['Date', 'Product ID', 'Product', 'Brand', 'Category', 'Units sold', 'Promotion', 'Amount'].map(h => <th key={h}>{h}</th>)}</tr></thead>
-          <tbody>{records.map(r => <tr key={r.id}><td>{r.date}</td><td>{r.product_id}</td><td>{r.product_name}</td><td>{r.brand}</td><td>{r.category}</td><td>{r.units_sold}</td><td>{r.promotion_flag === 1 ? 'Yes' : 'No'}</td><td>{Number(r.total_amount).toFixed(2)}</td></tr>)}
+        <div className="sales-table-wrap"><table><thead><tr>{['Date', 'SKU', 'Product', 'Brand', 'Category', 'Units sold', 'Promotion', 'Amount'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+          <tbody>{records.map(r => <tr key={r.id}><td>{r.date}</td><td>{r.sku}</td><td>{r.product_name}</td><td>{r.brand}</td><td>{r.category}</td><td>{r.units_sold}</td><td>{r.promotion_flag === 1 ? 'Yes' : 'No'}</td><td>{Number(r.total_amount).toFixed(2)}</td></tr>)}
             {!records.length && <tr><td colSpan="8">No sales records match these filters.</td></tr>}
           </tbody></table></div>
         <div className="sales-actions"><span>{pagination.total} records · Page {page} of {Math.max(1, pagination.totalPages)}</span>

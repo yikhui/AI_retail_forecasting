@@ -1,0 +1,2 @@
+sku,product_name,brand,category,unit_price,supplier,current_stock,minimum_stock,last_restock_date
+ACME-TV-55,55 Inch TV,Acme,Electrical,1500.00,Acme Supply,20,5,2020-02-29

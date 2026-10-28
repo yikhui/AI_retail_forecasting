@@ -1,17 +1,28 @@
 # Retail AI Forecasting
 
+## Dummy inventory and sales data
+
+Run `node backend/scripts/seed-demo.js` from the project root using the database configured in `backend/.env`.
+This adds 12 `[DEMO]` products in Electrical and Furniture, 12 inventory balances
+(including low and zero stock), and 180 completed days of daily sales per product.
+Sales include weekend variation, promotions, and recent demand growth; revenue uses each product's price.
+Existing products and records are preserved. Reruns skip existing demo inventory and product/date sales;
+on later dates they add newly completed sales days. All data writes run in one transaction.
+The script also advances identity sequences when imported IDs are ahead of them.
+These records are synthetic and are intended only for testing.
+
 A retail inventory and demand forecasting application built with React/Vite, an Express API, a Python FastAPI/XGBoost service, and Supabase PostgreSQL.
 
 ## Current project progress
 
-Last reviewed: **17 October 2026**. This summary reflects the current working-tree implementation, including uncommitted changes. Implemented features still need validation against the configured live services.
+Last reviewed: **28 October 2026**. This summary reflects the current working-tree implementation, including uncommitted changes. See each module's verification notes for remaining live-service and browser validation.
 
 | Area | Status | Current implementation |
 | --- | --- | --- |
 | Authentication and authorization | Implemented | Bcrypt password verification, one-day JWTs, PostgreSQL-backed sessions, session restoration, logout/revocation, cross-tab logout, and current database role checks. Admin and Store Manager routes are protected in both the frontend and API. |
 | Inventory management | Implemented; automated validation passed, live validation pending | Product creation, editing, Admin-only deletion, product image uploads, stock/minimum-stock/restock fields, search, category/price/supplier filters, pagination, and CSV export of the currently displayed products. Product and inventory writes use database transactions. |
 | Module 3: Sales management | Implemented; live validation pending | CSV upload, validation without saving, atomic historical imports, row-level errors, duplicate protection, and paginated sales records with product/date filters. Accessible to Admin and Store Manager. Automated checks pass; configured database connection timed out. |
-| Dashboard | Partially implemented | Product count and low-stock items load from the API. Sales trend and forecast-versus-actual charts use sample data; inventory value, today's sales, and monthly revenue remain placeholders. |
+| Module 6: Dashboard | Implemented; SQL/live API validation passed, browser validation pending | Seven database-backed widgets, Forecast vs Actual, Sales Trend, and Inventory Trend charts; 7/30/90-day filters, refresh, loading/error/empty states, and accessible chart tables. Inventory snapshots start on setup. |
 | Demand forecasting | Module 4 implemented; live validation pending | XGBoost regression, shared preprocessing, chronological tuning/evaluation, empirical prediction bounds, saved model.pkl pipeline, MAE/RMSE/R2, recursive daily forecasts, and reorder suggestions. Existing Admin training and forecasting UI/API use the new pipeline. Bundled model uses synthetic demo data. |
 | Module 5: Inventory recommendations | Implemented; automated validation passed, live forecasting/browser validation pending | Recommendations page for Admin and Store Manager, product selection, 1–90 day forecasts, and Product / Current Stock / Forecast Demand / Recommended Quantity output. Reorder quantity is the positive demand-minus-stock shortfall, preserving decimals. Database quantity update applied and verified. |
 | Database migration | Implemented in code | Both servers use Supabase PostgreSQL instead of MySQL. Schema, demo products/inventory/sales seeds, session migration, TLS configuration, database verification, and account creation scripts are present. |
@@ -28,7 +39,7 @@ Last reviewed: **17 October 2026**. This summary reflects the current working-tr
 ### Remaining work and known limitations
 
 - Verify the complete login, inventory, training, prediction, recommendations, and logout flows with the live Supabase database and all three services running. Module 5 browser interaction and live forecasting remain unverified. A deployed, production-ready system has not been established by this documentation review.
-- Replace dashboard sample charts and placeholder statistics with database-backed analytics; implement the report and date-filter controls.
+- Verify the dashboard layout and interactions in the browser. Inventory history begins at snapshot setup; earlier balances cannot be reconstructed. Reports remains a separate pending module.
 - Validate the new sales upload/import flow with the live database and browser, then implement the remaining navigation modules.
 - Forecast evaluation now uses chronological dates and past-only features. Validate on representative real sales before relying on accuracy; bundled metrics/model use synthetic demo data. Multi-day intervals are approximate, and historical inventory snapshots are unavailable in the current database.
 - Inventory CSV export covers the currently displayed page; the forecasting product selector loads at most 100 products.
@@ -39,6 +50,39 @@ Last reviewed: **17 October 2026**. This summary reflects the current working-tr
 On **14 October 2026**, `node --test tests/auth.test.js tests/sales.test.js` passed **10 tests**, covering authentication and the new Sales module with a simulated database and local HTTP requests. The frontend production build and Sales page ESLint check passed. The build reports a large JavaScript chunk warning. A read-only live sales-schema query failed with a connection timeout; no live records were imported. Browser interaction and Python model execution were not performed.
 
 ## Setup and implementation notes
+
+## Module 6: Dashboard
+
+Implemented on **28 October 2026**. Open `/dashboard` as Admin or Store Manager. All widgets use the authenticated `GET /api/dashboard?days=7|30|90` endpoint, with a consistent read-only PostgreSQL transaction; no AI service is required to view saved forecasts.
+
+- **Total Products** counts the entire catalog, and **Current Inventory** sums current units without pagination.
+- **Monthly Sales** shows stored revenue in RM and units for the current calendar month to date. Imported revenue is estimated using the product price at import time.
+- **Low Stock Alerts** counts products below their configured minimum and lists the eight lowest stock balances.
+- **Forecast Summary** sums the latest saved prediction per product/date for today and the next 29 days. Coverage depends on saved forecast horizons; forecasts may be stale or generated by the bundled synthetic demo model.
+- **Demand Trends** compares units in the last seven completed days with the previous seven. Both windows need daily observations and the baseline must be positive. Select 30 or 90 days for this comparison.
+- **Top Products** ranks the five highest-selling products by units within the selected period.
+- **Sales Trend** displays recorded daily revenue. **Forecast vs Actual** compares saved predictions with actual units for the same products/dates; incomplete actual coverage remains a gap. The selected period controls historical data; the comparison also includes the next 29 forecast days. This chart does not establish model accuracy.
+- **Inventory Trend** displays daily last-observed units, carrying unchanged balances forward. Today's balance is provisional. Snapshots survive product deletion, which records a zero balance for that product.
+
+For new and existing installations, enable inventory tracking once:
+
+```powershell
+cd backend
+node scripts/setup-dashboard.js
+```
+
+This idempotent, transactional setup installs `database/dashboard.sql`, enables RLS and blocks browser Data API access, installs inventory change triggers, and records today's baseline. It does not invent past stock history. The other dashboard widgets work even before setup. Calendar boundaries use `Asia/Kuala_Lumpur`.
+
+Verification: frontend production build and Dashboard ESLint pass; 25 backend regression tests and the PostgreSQL integration test pass. The integration test uses session-local temporary tables to verify sales aggregation, forecast deduplication, missing actual coverage, top-product ranking, and stock carry-forward. All three periods returned successful analytics against the configured live database. Snapshot update/delete triggers passed transactional checks with changes rolled back. Inventory tracking was enabled successfully. Browser interaction remains unverified; the existing bundle-size warning remains.
+
+```powershell
+cd backend
+node --test tests/auth.test.js tests/sales.test.js tests/inventory.test.js tests/recommendations.test.js tests/dashboard.test.js
+# Optional PostgreSQL aggregation test; uses only session-local temporary fixture tables:
+$env:RUN_DASHBOARD_DB_TEST = '1'
+node --test tests/dashboard-live.test.js
+Remove-Item Env:RUN_DASHBOARD_DB_TEST
+```
 
 ## Module 5: Inventory Recommendation Engine
 

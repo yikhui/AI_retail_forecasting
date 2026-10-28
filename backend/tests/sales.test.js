@@ -18,6 +18,7 @@ test('rejects invalid headers, empty files, broken quoting, dates, quantities an
 let calls, existing, failInsert;
 const client = { async query(sql, args) {
     calls.push({ sql, args });
+    if (sql.startsWith('SELECT id, sku')) return { rows: [{ id: 1, sku: 'ACME-TV-55' }] };
     if (sql.startsWith('SELECT id')) return { rows: [{ id: 1, brand: 'Acme', category: 'Electrical', price: 10 }] };
     if (sql.startsWith('SELECT product_id')) return { rows: existing };
     if (sql.startsWith('INSERT') && failInsert) throw new Error('simulated write failure');
@@ -102,4 +103,24 @@ test('HTTP sales routes enforce access, accept multipart CSV and reject invalid 
             assert.equal(result.status, 400);
         }
     } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
+test('SKU CSV resolves the internal product ID and rejects unknown SKUs', async () => {
+    const skuCsv = 'date,sku,brand,category,units_sold,promotion_flag\n2020-02-29,ACME-TV-55,Acme,Electrical,5,1\n';
+    const parsed = validateCsv(skuCsv);
+    assert.deepEqual(parsed.errors, []);
+    let res = await upload(skuCsv);
+    assert.equal(res.code, 201);
+    assert.deepEqual(calls.find(c => c.sql.startsWith('INSERT')).args, [1, '2020-02-29', 5, '50.00', 1]);
+    res = await upload(skuCsv.replace('ACME-TV-55', 'UNKNOWN'));
+    assert.equal(res.code, 400);
+    assert.ok(!calls.some(c => c.sql.startsWith('INSERT')));
+    assert.ok(calls.some(c => c.sql === 'ROLLBACK'));
+    assert.ok(validateCsv(skuCsv + '2020-02-29,ACME-TV-55,Acme,Electrical,1,0').errors.some(e => e.message.includes('Duplicate')));
+});
+test('SKU sales filter binds SKU in both count and data queries', async () => {
+    calls = []; const res = response();
+    await controller.getSales({ query: { sku: 'ACME-TV-55' } }, res);
+    assert.equal(res.code, 200);
+    for (const call of calls) { assert.ok(call.sql.includes('JOIN products')); assert.ok(call.sql.includes('p.sku = $1')); assert.equal(call.args[0], 'ACME-TV-55'); }
 });

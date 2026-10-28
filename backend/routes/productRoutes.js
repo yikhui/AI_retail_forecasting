@@ -10,6 +10,8 @@ router.use(authorizeRole('Admin', 'Store Manager'));
 
 // Standard endpoints
 router.get('/', productController.getProducts);
+const csvUpload = require('multer')({ storage: require('multer').memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } }).single('file');
+router.post('/import', (req, res, next) => csvUpload(req, res, error => error ? res.status(400).json({ message: 'Choose one CSV file up to 2 MB' }) : next()), productController.importProducts);
 router.post('/', upload.single('image'), productController.createProduct);
 router.put('/:id', upload.single('image'), productController.updateProduct);
 
