@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { useState, useEffect, useContext, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import Layout from '../components/Layout';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
-  Tooltip, Legend, ResponsiveContainer, ReferenceLine
+  Tooltip, ResponsiveContainer, ReferenceLine
 } from 'recharts';
 
 const API = 'http://localhost:5000/api';
@@ -98,7 +98,7 @@ const Forecasting = () => {
   const [salesHistory, setSalesHistory] = useState([]);
   const [chartData, setChartData] = useState([]);
 
-  const headers = { Authorization: `Bearer ${token}` };
+  const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
   // Check AI service health
   const checkAiHealth = useCallback(async () => {
@@ -106,7 +106,7 @@ const Forecasting = () => {
       const res = await axios.get(`${API}/forecast/ai-health`, { headers });
       setAiStatus(res.data.status);
     } catch { setAiStatus('offline'); }
-  }, [token]);
+  }, [headers]);
 
   // Fetch products for dropdown
   useEffect(() => {
@@ -118,8 +118,17 @@ const Forecasting = () => {
         if (data.length > 0) setSelectedProductId(data[0].id);
       } catch (e) { console.error(e); }
     };
-    if (token) { fetchProducts(); checkAiHealth(); }
-  }, [token]);
+    if (token) fetchProducts();
+  }, [token, headers]);
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    axios.get(`${API}/forecast/ai-health`, { headers })
+      .then(res => { if (active) setAiStatus(res.data.status); })
+      .catch(() => { if (active) setAiStatus('offline'); });
+    return () => { active = false; };
+  }, [token, headers]);
 
   // Fetch metrics on mount
   useEffect(() => {
@@ -130,7 +139,7 @@ const Forecasting = () => {
       } catch { /* not trained yet */ }
     };
     if (token) fetchMetrics();
-  }, [token]);
+  }, [token, headers]);
 
   // Fetch sales history + existing forecasts when product changes
   useEffect(() => {
@@ -184,7 +193,7 @@ const Forecasting = () => {
       } catch (e) { console.error(e); }
     };
     loadHistory();
-  }, [selectedProductId, token]);
+  }, [selectedProductId, headers]);
 
   const handleTrain = async () => {
     setTraining(true);
@@ -470,6 +479,15 @@ const Forecasting = () => {
                   Trained: {metrics.trained_at ? new Date(metrics.trained_at).toLocaleString() : 'N/A'} ·
                   Samples: {metrics.train_samples} train / {metrics.test_samples} test
                 </div>
+                {metrics.data_source && (
+                  <p style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: 0 }}>
+                    Data: {metrics.data_source}. Evaluation: daily forecasts using observed prior sales.
+                    Multi-day prediction intervals are approximate.
+                    {Number.isFinite(metrics.interval_coverage) && (
+                      <> Test interval coverage: {(metrics.interval_coverage * 100).toFixed(1)}%.</>
+                    )}
+                  </p>
+                )}
               </>
             ) : (
               <div style={{ padding: '32px 0', textAlign: 'center', color: '#b0bac9' }}>

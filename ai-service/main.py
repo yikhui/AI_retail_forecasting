@@ -1,9 +1,6 @@
 import os
 import json
-import joblib
-import numpy as np
 import pandas as pd
-from datetime import datetime, timedelta
 from dotenv import load_dotenv
 
 import psycopg
@@ -15,10 +12,8 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.preprocessing import LabelEncoder
-from xgboost import XGBRegressor
+from train_model import train as train_pipeline
+from predict import forecast, load_model
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -32,9 +27,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MODEL_PATH = BASE_DIR / "model.joblib"
-ENCODER_PATH = BASE_DIR / "encoders.joblib"
-METRICS_PATH = BASE_DIR / "metrics.json"
+MODEL_PATH = BASE_DIR / "model.pkl"
 
 # Use the API's session validation so logout and current roles apply here too.
 bearer = HTTPBearer(auto_error=False)
@@ -61,7 +54,6 @@ def require_admin(user=Depends(require_user)):
         raise HTTPException(status_code=403, detail="Admin role required")
     return user
 
-# ─── DB Connection ───────────────────────────────────────────────────────────
 def get_db():
     url = os.getenv("SUPABASE_DB_URL")
     if not url:
@@ -76,52 +68,18 @@ def get_db():
         options["sslrootcert"] = str(ca_path)
     return psycopg.connect(url, **options)
 
-# ─── Feature Engineering ─────────────────────────────────────────────────────
-def build_features(df: pd.DataFrame, encoders: dict = None, fit: bool = False):
-    """Build ML features from a sales+product dataframe."""
-    df = df.copy()
-    df["sale_date"] = pd.to_datetime(df["sale_date"])
-    df["month"] = df["sale_date"].dt.month
-    df["day_of_week"] = df["sale_date"].dt.dayofweek
-    df["day_of_month"] = df["sale_date"].dt.day
-    df["quarter"] = df["sale_date"].dt.quarter
-    df["is_weekend"] = (df["day_of_week"] >= 5).astype(int)
-
-    cat_cols = ["category", "brand"]
-    if fit:
-        encoders = {}
-        for col in cat_cols:
-            le = LabelEncoder()
-            df[col + "_enc"] = le.fit_transform(df[col].astype(str))
-            encoders[col] = le
-    else:
-        for col in cat_cols:
-            le = encoders[col]
-            known = set(le.classes_)
-            df[col + "_enc"] = df[col].astype(str).apply(
-                lambda x: le.transform([x])[0] if x in known else -1
-            )
-
-    feature_cols = [
-        "month", "day_of_week", "day_of_month", "quarter", "is_weekend",
-        "category_enc", "brand_enc", "promotion_flag",
-        "current_stock", "lag_7", "lag_14", "rolling_mean_7"
-    ]
-    return df, feature_cols, encoders
-
-
 def load_training_data():
-    """Load and join sales_history + products + inventory from Supabase PostgreSQL."""
+    """Load historical sales; stock snapshots are unavailable and remain missing."""
     with get_db() as db, db.cursor() as cur:
         cur.execute("""
             SELECT 
                 sh.product_id, sh.sale_date, sh.quantity_sold,
                 sh.promotion_flag,
                 p.category, p.brand,
-                COALESCE(i.quantity_in_stock, 0) AS current_stock
+                NULL::numeric AS current_stock
             FROM sales_history sh
             JOIN products p ON sh.product_id = p.id
-            LEFT JOIN inventory i ON i.product_id = sh.product_id
+
             ORDER BY sh.product_id, sh.sale_date
         """)
         rows = cur.fetchall()
@@ -129,20 +87,6 @@ def load_training_data():
     return pd.DataFrame(rows)
 
 
-def add_lag_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Add lag and rolling mean features per product."""
-    df = df.sort_values(["product_id", "sale_date"]).copy()
-    df["lag_7"] = df.groupby("product_id")["quantity_sold"].shift(7).fillna(0)
-    df["lag_14"] = df.groupby("product_id")["quantity_sold"].shift(14).fillna(0)
-    df["rolling_mean_7"] = (
-        df.groupby("product_id")["quantity_sold"]
-        .transform(lambda x: x.rolling(7, min_periods=1).mean())
-        .fillna(0)
-    )
-    return df
-
-
-# ─── Endpoints ───────────────────────────────────────────────────────────────
 @app.get("/")
 def root():
     return {"message": "RetailAI Forecasting Service is running"}
@@ -155,64 +99,23 @@ def health():
 
 @app.post("/train", dependencies=[Depends(require_admin)])
 def train_model():
-    """Train XGBoost model on all historical sales data."""
+    """Train, tune, calibrate and evaluate using chronological sales dates."""
     try:
-        df = load_training_data()
-        if df.empty or len(df) < 20:
-            raise HTTPException(status_code=400, detail="Not enough sales data to train (need at least 20 records)")
-
-        df = add_lag_features(df)
-        df, feature_cols, encoders = build_features(df, fit=True)
-
-        X = df[feature_cols].values
-        y = df["quantity_sold"].values
-
-        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-
-        model = XGBRegressor(
-            n_estimators=200,
-            max_depth=5,
-            learning_rate=0.08,
-            subsample=0.8,
-            colsample_bytree=0.8,
-            random_state=42,
-            verbosity=0,
-        )
-        model.fit(X_train, y_train, eval_set=[(X_test, y_test)], verbose=False)
-
-        y_pred = model.predict(X_test)
-        mae = float(mean_absolute_error(y_test, y_pred))
-        rmse = float(np.sqrt(mean_squared_error(y_test, y_pred)))
-        r2 = float(r2_score(y_test, y_pred))
-
-        joblib.dump(model, MODEL_PATH)
-        joblib.dump(encoders, ENCODER_PATH)
-
-        metrics = {"mae": round(mae, 4), "rmse": round(rmse, 4), "r2": round(r2, 4),
-                   "trained_at": datetime.now().isoformat(), "train_samples": len(X_train),
-                   "test_samples": len(X_test)}
-        with open(METRICS_PATH, "w") as f:
-            json.dump(metrics, f)
-
+        metrics = train_pipeline(load_training_data(), MODEL_PATH, source="database sales history")
         return {"status": "success", "metrics": metrics}
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 @app.get("/metrics", dependencies=[Depends(require_user)])
 def get_metrics():
-    if not os.path.exists(METRICS_PATH):
+    if not MODEL_PATH.exists():
         raise HTTPException(status_code=404, detail="Model not trained yet")
-    with open(METRICS_PATH) as f:
-        return json.load(f)
-
+    return load_model(MODEL_PATH)["metrics"]
 
 class PredictRequest(BaseModel):
     product_id: int
     horizon_days: int = Field(default=30, ge=1, le=90)
+    promotions: dict[str, int] = Field(default_factory=dict)
 
 
 @app.post("/predict", dependencies=[Depends(require_user)])
@@ -221,8 +124,7 @@ def predict(req: PredictRequest):
     if not os.path.exists(MODEL_PATH):
         raise HTTPException(status_code=400, detail="Model not trained yet. Call /train first.")
 
-    model = joblib.load(MODEL_PATH)
-    encoders = joblib.load(ENCODER_PATH)
+    artifact = load_model(MODEL_PATH)
 
     with get_db() as db, db.cursor() as cur:
 
@@ -244,67 +146,17 @@ def predict(req: PredictRequest):
         """, (req.product_id,))
         recent_sales = cur.fetchall()
 
-    # Build lag values from recent history
-    recent_qty = [r["quantity_sold"] for r in recent_sales]
-    lag_7 = float(recent_qty[6]) if len(recent_qty) >= 7 else (float(recent_qty[-1]) if recent_qty else 1.0)
-    lag_14 = float(recent_qty[13]) if len(recent_qty) >= 14 else (float(recent_qty[-1]) if recent_qty else 1.0)
-    rolling_mean_7 = float(np.mean(recent_qty[:7])) if recent_qty else 1.0
-
-    # Encode category and brand
-    cat_enc = encoders["category"].transform([product["category"]])[0] if product["category"] in encoders["category"].classes_ else 0
-    brand_enc = encoders["brand"].transform([product["brand"]])[0] if product["brand"] in encoders["brand"].classes_ else 0
-
-    start_date = datetime.now()
-    predictions = []
-    total_predicted = 0
-
-    for i in range(req.horizon_days):
-        forecast_date = start_date + timedelta(days=i)
-        month = forecast_date.month
-        dow = forecast_date.weekday()
-        dom = forecast_date.day
-        quarter = (month - 1) // 3 + 1
-        is_weekend = 1 if dow >= 5 else 0
-        # Mark promotional periods (weekend + Q3/Q4 or month-end)
-        promo = 1 if (is_weekend and month in [5, 6, 11, 12]) or dom >= 28 else 0
-
-        features = np.array([[month, dow, dom, quarter, is_weekend,
-                               cat_enc, brand_enc, promo,
-                               current_stock, lag_7, lag_14, rolling_mean_7]])
-        pred = float(model.predict(features)[0])
-        pred = max(0.0, round(pred, 2))
-
-        # Update lag values for next day (rolling window)
-        rolling_mean_7 = float(np.mean([pred] + [lag_7, lag_14, rolling_mean_7, rolling_mean_7, rolling_mean_7, rolling_mean_7]))
-        lag_14 = lag_7
-        lag_7 = pred
-
-        # Simple confidence interval (±15%)
-        ci_lower = max(0, round(pred * 0.85, 2))
-        ci_upper = round(pred * 1.15, 2)
-
-        total_predicted += pred
-        predictions.append({
-            "date": forecast_date.strftime("%Y-%m-%d"),
-            "predicted_demand": pred,
-            "ci_lower": ci_lower,
-            "ci_upper": ci_upper,
-            "promotion_flag": promo
-        })
-
-    # Suggested reorder: if total forecast > current stock, suggest the difference + 20% buffer
-    avg_daily = total_predicted / req.horizon_days
-    suggested_reorder = max(0, round(total_predicted - current_stock + (avg_daily * 7)))
-
-    return {
-        "product_id": req.product_id,
-        "horizon_days": req.horizon_days,
-        "total_predicted_demand": round(total_predicted, 1),
-        "suggested_reorder": suggested_reorder,
-        "current_stock": current_stock,
-        "predictions": predictions
-    }
-
+    history = pd.DataFrame(recent_sales)
+    if not history.empty:
+        history["product_id"] = req.product_id
+        history["category"] = product["category"]
+        history["brand"] = product["brand"]
+    try:
+        return forecast(artifact, history, req.product_id, product["category"],
+                        product["brand"], current_stock, req.horizon_days,
+                        promotions=req.promotions)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 @app.get("/sales-history/{product_id}", dependencies=[Depends(require_user)])
 def get_sales_history(product_id: int):

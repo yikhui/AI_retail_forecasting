@@ -1,11 +1,11 @@
-import React, { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import Layout from '../components/Layout';
 import axios from 'axios';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Legend
+  BarChart, Bar
 } from 'recharts';
 
 const salesTrendData = [
@@ -36,7 +36,7 @@ const StatCard = ({ label, value, sub, subColor, icon, iconBg }) => (
 );
 
 const Dashboard = () => {
-  const { token, user } = useContext(AuthContext);
+  const { token } = useContext(AuthContext);
   const [lowStockItems, setLowStockItems] = useState([]);
   const [totalProducts, setTotalProducts] = useState(0);
 

@@ -28,7 +28,7 @@ exports.login = async (req, res) => {
             return res.status(401).json({ message: 'Invalid credentials' });
         }
 
-        const user = users[0];
+        const user = { ...users[0], role: auth.roleLabel(users[0].role) };
 
         // Verify password
         const isMatch = await bcrypt.compare(password, user.password_hash);

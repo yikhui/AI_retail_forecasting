@@ -6,8 +6,8 @@ async function main() {
   if (!email || !password) throw new Error('Usage: set RETAIL_USER_PASSWORD then run node scripts/create-user.js EMAIL [ROLE] [FIRST_NAME] [LAST_NAME]');
   const hash = await bcrypt.hash(password, 12);
   const result = await db.query(
-    'INSERT INTO users (role_id, first_name, last_name, email, password_hash) SELECT id, $1, $2, $3, $4 FROM roles WHERE name = $5 RETURNING id',
-    [firstName, lastName, email, hash, role]
+    'INSERT INTO users (role_id, first_name, last_name, email, password_hash) SELECT id, $1, $2, $3, $4 FROM roles WHERE name IN ($5, $6) RETURNING id',
+    [firstName, lastName, email, hash, role, role.toLowerCase().replace(' ', '_')]
   );
   if (!result.rowCount) throw new Error('Role not found; seed roles first.');
   console.log('Created user', result.rows[0].id);

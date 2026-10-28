@@ -37,8 +37,11 @@ exports.getMetrics = async (req, res) => {
 exports.predictForecast = async (req, res) => {
     const { product_id, horizon_days = 30 } = req.body;
 
-    if (!product_id) {
-        return res.status(400).json({ message: 'product_id is required' });
+    if (!Number.isSafeInteger(Number(product_id)) || Number(product_id) < 1) {
+        return res.status(400).json({ message: 'product_id must be a positive integer' });
+    }
+    if (!Number.isInteger(Number(horizon_days)) || Number(horizon_days) < 1 || Number(horizon_days) > 90) {
+        return res.status(400).json({ message: 'horizon_days must be an integer between 1 and 90' });
     }
 
     try {
@@ -69,7 +72,7 @@ exports.predictForecast = async (req, res) => {
                     [
                         product_id,
                         day.date,
-                        Math.round(day.predicted_demand),
+                        day.predicted_demand,
                         day.ci_lower,
                         day.ci_upper,
                         forecastData.suggested_reorder
