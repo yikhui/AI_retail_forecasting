@@ -3,9 +3,10 @@ const assert = require('node:assert/strict');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 process.env.JWT_SECRET = 'test-only-secret-with-at-least-32-characters';
-let user = { id: 1, username: 'admin@example.com', role: 'Admin', image_url: null };
-const sessions = new Map();
+let user = { id: 1, username: 'admin@example.com', role: 'Admin', image_url: null, is_active: true };
+const sessions = new Map(), activity = [];
 const db = { query: async (sql, args) => {
+    if (sql.includes('user_activity_log')) { activity.push(args[4]); return { rows: [] }; }
     if (sql.includes('password_hash')) return { rows: [{ ...user, password_hash: bcrypt.hashSync('password', 4) }] };
     if (sql.startsWith('INSERT')) { sessions.set(args[0], args[2]); return { rows: [] }; }
     if (sql.startsWith('DELETE')) { sessions.delete(args[0]); return { rows: [] }; }
@@ -42,6 +43,14 @@ test('login, persisted session, fresh roles, logout, replay and invalid credenti
     assert.equal(res.code, 401);
     res = response(); await controller.login({ body: { email: {}, password: [] } }, res);
     assert.equal(res.code, 400);
+    user = { ...user, is_active: false };
+    try {
+        res = response(); await controller.login({ body: { email: 'admin@example.com', password: 'password' } }, res);
+        assert.equal(res.code, 403); assert.equal(res.body.token, undefined);
+        res = response(); await controller.login({ body: { email: 'admin@example.com', password: 'wrong' } }, res);
+        assert.equal(res.code, 401);
+    } finally { user = { ...user, is_active: true }; }
+    assert.deepEqual(activity, ['login', 'logout', 'login_failed', 'login_blocked', 'login_failed']);
 });
 test('missing, forged, expired and wrong-audience JWTs are rejected', async () => {
     const tokens = [null, 'forged',

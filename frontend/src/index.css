@@ -8,7 +8,7 @@
   --color-primary-hover: #115e59;
   --color-primary-soft: #ccfbf1;
   --color-accent: #d97706;
-  --color-background: var(--color-background);
+  --color-background: #f4f7f7;
   --color-surface: #ffffff;
   --color-text: #172b2a;
   --color-text-muted: #475569;
@@ -24,7 +24,7 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f4f7f7;
+  background: var(--color-background);
   color: var(--color-text);
 }
 

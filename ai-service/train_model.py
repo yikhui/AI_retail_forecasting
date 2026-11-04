@@ -11,6 +11,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 from sklearn.pipeline import Pipeline
@@ -33,6 +34,13 @@ def save_artifact(artifact, path):
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+
+
+def conformal_radius(residuals, confidence):
+    rank = math.ceil((len(residuals) + 1) * confidence)
+    if rank > len(residuals):
+        raise ValueError('Not enough calibration rows for requested confidence')
+    return float(np.sort(residuals)[rank - 1])
 
 
 def train(data, model_path=MODEL_PATH, source='provided data', confidence=0.9):
@@ -68,22 +76,30 @@ def train(data, model_path=MODEL_PATH, source='provided data', confidence=0.9):
     model = search.best_estimator_
     residuals = np.abs(y.loc[calibration_mask].to_numpy() - np.maximum(
         0, model.predict(X.loc[calibration_mask])))
-    rank = math.ceil((len(residuals) + 1) * confidence)
-    if rank > len(residuals):
-        raise ValueError('Not enough calibration rows for requested confidence')
-    radius = float(np.sort(residuals)[rank - 1])
+    radius = conformal_radius(residuals, confidence)
     actual = y.loc[test_mask]
     predicted = np.maximum(0, model.predict(X.loc[test_mask]))
+    # Seasonal naive baseline (same weekday last week) gives MAE a reference point.
+    naive = X.loc[test_mask, 'lag_7']
+    # Deploy a refit on every date with the tuned settings so forecasts reflect
+    # the latest demand. Its intervals use residuals from both held-out periods;
+    # reported coverage still uses only the calibration radius.
+    deployed = clone(model).fit(X, y)
+    deployed_radius = conformal_radius(
+        np.concatenate([residuals, np.abs(actual - predicted)]), confidence)
     metrics = dict(mae=float(mean_absolute_error(actual, predicted)),
                    rmse=float(np.sqrt(mean_squared_error(actual, predicted))),
                    r2=float(r2_score(actual, predicted)),
+                   naive_mae=float(np.nanmean(np.abs(actual - naive))) if naive.notna().any() else None,
                    interval_coverage=float(np.mean(np.abs(actual - predicted) <= radius)),
                    confidence_level=confidence, interval_radius=radius,
+                   deployed_interval_radius=deployed_radius,
                    train_samples=int(fit_mask.sum()), calibration_samples=int(calibration_mask.sum()),
                    test_samples=int(test_mask.sum()), best_params=search.best_params_,
                    cv_mae=float(-search.best_score_),
                    trained_at=datetime.now(timezone.utc).isoformat(), data_source=source,
                    evaluation='Chronological one-day-ahead; observed previous-day sales available',
+                   deployed_model='Refit on all dates after evaluation',
                    training_end=str(pd.Timestamp(dates[fit_end - 1]).date()),
                    calibration_start=str(pd.Timestamp(dates[fit_end]).date()),
                    calibration_end=str(pd.Timestamp(dates[calibration_end - 1]).date()),
@@ -91,8 +107,7 @@ def train(data, model_path=MODEL_PATH, source='provided data', confidence=0.9):
                    test_end=str(pd.Timestamp(dates[-1]).date()),
                    dependency_versions={name: version(name) for name in
                                         ['xgboost', 'scikit-learn', 'pandas', 'numpy', 'joblib']})
-    # Keep the evaluated model: refitting would invalidate residual calibration.
-    artifact = dict(version=1, pipeline=model, interval_radius=radius,
+    artifact = dict(version=1, pipeline=deployed, interval_radius=deployed_radius,
                     confidence_level=confidence, metrics=metrics)
     save_artifact(artifact, model_path)
     Path(model_path).with_name('metrics.json').write_text(json.dumps(metrics, indent=2), encoding='utf-8')

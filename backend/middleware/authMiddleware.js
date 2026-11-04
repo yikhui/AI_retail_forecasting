@@ -19,7 +19,7 @@ exports.verifyToken = async (req, res, next) => {
     try {
         const { rows } = await db.query(`SELECT u.id, u.email AS username, u.image_url, r.name AS role, s.expires_at
             FROM auth_sessions s JOIN users u ON u.id = s.user_id JOIN roles r ON r.id = u.role_id
-            WHERE s.id = $1 AND s.user_id = $2 AND s.expires_at > CURRENT_TIMESTAMP`, [decoded.jti, decoded.id]);
+            WHERE s.id = $1 AND s.user_id = $2 AND s.expires_at > CURRENT_TIMESTAMP AND u.is_active`, [decoded.jti, decoded.id]);
         if (!rows.length) return res.status(401).json({ message: 'Session expired or revoked. Please sign in again.' });
         const { expires_at, ...user } = rows[0];
         req.user = { ...user, role: auth.roleLabel(user.role) };

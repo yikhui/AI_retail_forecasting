@@ -7,10 +7,13 @@ import Inventory from './pages/Inventory';
 import Forecasting from './pages/Forecasting';
 import Sales from './pages/Sales';
 import Recommendations from './pages/Recommendations';
+import Reports from './pages/Reports';
+import Users from './pages/Users';
+import { ROLES } from './utils/permissions';
 import './App.css';
 
 // Protected Route Component
-const ProtectedRoute = ({ children }) => {
+const ProtectedRoute = ({ children, roles = ROLES }) => {
   const { token, user, loading, sessionError } = useContext(AuthContext);
 
   if (loading) {
@@ -28,7 +31,7 @@ const ProtectedRoute = ({ children }) => {
 
   if (sessionError) return <div role="alert">{sessionError}</div>;
   if (!user) return <Navigate to="/login" replace />;
-  if (!['Admin', 'Store Manager'].includes(user.role)) return <div role="alert">You do not have permission to access this page.</div>;
+  if (!roles.includes(user.role)) return <div role="alert">You do not have permission to access this page.</div>;
   return children;
 };
 
@@ -65,6 +68,8 @@ function App() {
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/recommendations" element={<ProtectedRoute><Recommendations /></ProtectedRoute>} />
           <Route path="/sales" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
+          <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+          <Route path="/users" element={<ProtectedRoute roles={['Admin']}><Users /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </Router>

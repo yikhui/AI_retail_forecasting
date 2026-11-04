@@ -10,10 +10,10 @@ import {
 const API = 'http://localhost:5000/api';
 
 // ─── Subcomponents ────────────────────────────────────────────────────────────
-const MetricCard = ({ label, value, color, icon }) => (
+const MetricCard = ({ label, value, hint, color, icon }) => (
   <div style={{
     background: 'white', borderRadius: '12px', border: '1px solid #dce5e4',
-    padding: '20px 24px', flex: 1, minWidth: '160px'
+    padding: '20px 24px', flex: 1, minWidth: '140px'
   }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
       <div style={{
@@ -23,8 +23,41 @@ const MetricCard = ({ label, value, color, icon }) => (
       <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
     </div>
     <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#172b2a' }}>{value}</div>
+    {hint && <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>{hint}</div>}
   </div>
 );
+
+const formatNumber = (value, digits = 2) => (Number.isFinite(value) ? value.toFixed(digits) : '—');
+
+// Average daily units per Monday-starting week, so partial weeks (and the
+// history/forecast boundary) stay comparable.
+const weeklyAverages = (rows, dateKey, valueKey) => {
+  const weeks = new Map();
+  for (const row of rows) {
+    const date = new Date(`${String(row[dateKey]).slice(0, 10)}T00:00:00`);
+    date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const week = weeks.get(key) || { sum: 0, days: 0 };
+    week.sum += parseFloat(row[valueKey]) || 0;
+    week.days += 1;
+    weeks.set(key, week);
+  }
+  return new Map([...weeks].map(([key, w]) => [key, parseFloat((w.sum / w.days).toFixed(2))]));
+};
+
+const buildChartData = (history, predictions) => {
+  const hist = weeklyAverages(history, 'sale_date', 'quantity_sold');
+  const pred = weeklyAverages(predictions, predictions[0]?.date ? 'date' : 'forecast_date', 'predicted_demand');
+  const keys = [...new Set([...hist.keys(), ...pred.keys()])].sort();
+  const lastHist = [...hist.keys()].sort().pop();
+  return keys.map(key => ({
+    week: key,
+    label: new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    historical: hist.get(key) ?? null,
+    // Start the forecast line at the last actual week so the two series join.
+    predicted: pred.get(key) ?? (key === lastHist && pred.size ? hist.get(key) : null),
+  }));
+};
 
 const StatusBadge = ({ aiStatus }) => (
   <div style={{
@@ -96,7 +129,11 @@ const Forecasting = () => {
   const [metrics, setMetrics] = useState(null);
   const [forecastData, setForecastData] = useState(null);
   const [salesHistory, setSalesHistory] = useState([]);
-  const [chartData, setChartData] = useState([]);
+  const chartData = useMemo(
+    () => buildChartData(salesHistory, forecastData?.predictions || []),
+    [salesHistory, forecastData]
+  );
+  const forecastStartLabel = chartData.find(d => d.historical === null)?.label;
 
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
@@ -156,39 +193,14 @@ const Forecasting = () => {
 
         setSalesHistory(history);
 
-        // Build chart: historical months (grey area) + forecast days (blue dashed)
-        const histPoints = history.map(h => ({
-          label: h.month,
-          historical: parseFloat(h.total_qty),
-          predicted: null,
-          type: 'historical'
-        }));
-
-        // Aggregate forecast by week for readability
-        const weeklyFcast = [];
-        for (let i = 0; i < fcast.length; i += 7) {
-          const slice = fcast.slice(i, i + 7);
-          const total = slice.reduce((s, r) => s + parseFloat(r.predicted_demand), 0);
-          const ciL = slice.reduce((s, r) => s + parseFloat(r.confidence_interval_lower || 0), 0);
-          const ciU = slice.reduce((s, r) => s + parseFloat(r.confidence_interval_upper || 0), 0);
-          weeklyFcast.push({
-            label: `W${Math.floor(i / 7) + 1}`,
-            historical: null,
-            predicted: parseFloat(total.toFixed(1)),
-            ci_lower: parseFloat(ciL.toFixed(1)),
-            ci_upper: parseFloat(ciU.toFixed(1)),
-            type: 'predicted'
-          });
-        }
-
-        setChartData([...histPoints, ...weeklyFcast]);
-
         if (fcast.length > 0) {
           setForecastData({
             total_predicted_demand: fcast.reduce((s, r) => s + parseFloat(r.predicted_demand), 0).toFixed(1),
             suggested_reorder: fcast[0]?.suggested_reorder || 0,
             predictions: fcast
           });
+        } else {
+          setForecastData(null);
         }
       } catch (e) { console.error(e); }
     };
@@ -221,28 +233,6 @@ const Forecasting = () => {
       const data = res.data.data;
       setForecastData(data);
       setPredictMsg(`✅ Generated ${horizon}-day forecast`);
-
-      // Rebuild chart with new predictions
-      const histPoints = salesHistory.map(h => ({
-        label: h.month,
-        historical: parseFloat(h.total_qty),
-        predicted: null,
-        type: 'historical'
-      }));
-
-      const weeklyFcast = [];
-      const preds = data.predictions || [];
-      for (let i = 0; i < preds.length; i += 7) {
-        const slice = preds.slice(i, i + 7);
-        const total = slice.reduce((s, r) => s + parseFloat(r.predicted_demand), 0);
-        weeklyFcast.push({
-          label: `W${Math.floor(i / 7) + 1}`,
-          historical: null,
-          predicted: parseFloat(total.toFixed(1)),
-          type: 'predicted'
-        });
-      }
-      setChartData([...histPoints, ...weeklyFcast]);
 
     } catch (e) {
       const msg = e.response?.data?.message || e.message;
@@ -402,7 +392,10 @@ const Forecasting = () => {
         {/* Row 2: Chart */}
         <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #dce5e4', padding: '28px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-            <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#172b2a' }}>Demand Forecast vs Historical Sales</h2>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#172b2a' }}>Demand Forecast vs Historical Sales</h2>
+              <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#64748b' }}>Average daily units sold per week (weeks start Monday)</p>
+            </div>
             <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#64748b' }}>
                 <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#0f766e', display: 'inline-block' }} />
@@ -438,14 +431,19 @@ const Forecasting = () => {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e8eeed" />
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} />
-                <ReferenceLine
-                  x={salesHistory.length > 0 ? `W1` : undefined}
-                  stroke="#172b2a"
-                  strokeWidth={2}
-                  label={{ value: 'TODAY', fill: 'white', fontSize: 10, fontWeight: 700, background: '#172b2a' }}
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false}
+                  label={{ value: 'Avg units / day', angle: -90, position: 'insideLeft', offset: 12, fontSize: 11, fill: '#64748b' }}
                 />
+                <Tooltip content={<CustomTooltip />} />
+                {forecastStartLabel && (
+                  <ReferenceLine
+                    x={forecastStartLabel}
+                    stroke="#172b2a"
+                    strokeDasharray="4 4"
+                    label={{ value: 'Forecast', position: 'insideTopRight', fill: '#172b2a', fontSize: 10, fontWeight: 700 }}
+                  />
+                )}
                 <Area
                   type="monotone" dataKey="historical"
                   name="Historical" stroke="#0f766e" strokeWidth={2.5}
@@ -471,22 +469,39 @@ const Forecasting = () => {
             {metrics ? (
               <>
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                  <MetricCard label="MAE" value={metrics.mae} color="#0f766e" icon="📉" />
-                  <MetricCard label="RMSE" value={metrics.rmse} color="#f97316" icon="📊" />
-                  <MetricCard label="R² Score" value={metrics.r2} color="#10b981" icon="✅" />
+                  <MetricCard
+                    label="MAE" value={formatNumber(metrics.mae)} color="#0f766e" icon="📉"
+                    hint={Number.isFinite(metrics.naive_mae)
+                      ? `units/day · naive baseline ${formatNumber(metrics.naive_mae)}`
+                      : 'units/day'}
+                  />
+                  <MetricCard label="RMSE" value={formatNumber(metrics.rmse)} hint="units/day" color="#f97316" icon="📊" />
+                  <MetricCard label="R² Score" value={formatNumber(metrics.r2, 3)} hint="1.0 = perfect fit" color="#10b981" icon="✅" />
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                <div style={{ fontSize: '0.78rem', color: '#64748b', lineHeight: 1.6 }}>
                   Trained: {metrics.trained_at ? new Date(metrics.trained_at).toLocaleString() : 'N/A'} ·
-                  Samples: {metrics.train_samples} train / {metrics.test_samples} test
+                  Samples: {metrics.train_samples} train / {metrics.calibration_samples ?? 0} calibration / {metrics.test_samples} test
+                  {metrics.test_start && <> · Test period: {metrics.test_start} to {metrics.test_end}</>}
                 </div>
                 {metrics.data_source && (
-                  <p style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: 0 }}>
-                    Data: {metrics.data_source}. Evaluation: daily forecasts using observed prior sales.
-                    Multi-day prediction intervals are approximate.
-                    {Number.isFinite(metrics.interval_coverage) && (
-                      <> Test interval coverage: {(metrics.interval_coverage * 100).toFixed(1)}%.</>
-                    )}
+                  <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '8px 0 0', lineHeight: 1.6 }}>
+                    Data: {metrics.data_source}. Scores are one-day-ahead errors on the held-out test period
+                    {metrics.deployed_model ? '; the live model was then refit on all dates.' : '.'}
                   </p>
+                )}
+                {Number.isFinite(metrics.interval_coverage) && Number.isFinite(metrics.confidence_level) && (
+                  metrics.interval_coverage < metrics.confidence_level - 0.1 ? (
+                    <div style={{ marginTop: '12px', padding: '10px 12px', borderRadius: '8px', background: '#fef3c7', color: '#92400e', fontSize: '0.78rem', lineHeight: 1.5 }}>
+                      ⚠ Prediction ranges covered only {(metrics.interval_coverage * 100).toFixed(1)}% of test-period sales
+                      (target {(metrics.confidence_level * 100).toFixed(0)}%). Recent demand differs from earlier history,
+                      so treat forecast ranges with caution. Retraining as new sales arrive will help.
+                    </div>
+                  ) : (
+                    <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '8px 0 0' }}>
+                      Prediction ranges covered {(metrics.interval_coverage * 100).toFixed(1)}% of test-period sales
+                      (target {(metrics.confidence_level * 100).toFixed(0)}%).
+                    </p>
+                  )
                 )}
               </>
             ) : (

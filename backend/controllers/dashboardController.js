@@ -3,6 +3,15 @@ const db = require('../config/db');
 // All calendar boundaries use the store timezone, independent of the DB host.
 const todaySql = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')::date";
 
+function zeroFillDays(today, days, rows) {
+    const byDate = new Map(rows.map(row => [row.date, row]));
+    const end = Date.parse(`${today}T00:00:00Z`);
+    return Array.from({ length: days }, (_, index) => {
+        const date = new Date(end - (days - 1 - index) * 86400000).toISOString().slice(0, 10);
+        return byDate.get(date) ?? { date, units: 0, revenue: 0 };
+    });
+}
+
 exports.getDashboard = async (req, res) => {
     const days = req.query.days === undefined ? 30 : Number(req.query.days);
     if (req.query.days !== undefined && (typeof req.query.days !== 'string' || !['7', '30', '90'].includes(req.query.days))) {
@@ -34,10 +43,12 @@ exports.getDashboard = async (req, res) => {
             FROM products p JOIN inventory i ON i.product_id = p.id
             WHERE i.quantity_in_stock < i.minimum_stock
             ORDER BY i.quantity_in_stock ASC, p.id LIMIT 8`);
-        const { rows: salesTrend } = await client.query(`SELECT to_char(s.sale_date, 'YYYY-MM-DD') AS date,
+        const { rows: salesRows } = await client.query(`SELECT to_char(s.sale_date, 'YYYY-MM-DD') AS date,
             SUM(s.quantity_sold) AS units, SUM(s.total_amount) AS revenue
             FROM sales_history s WHERE s.sale_date BETWEEN ${todaySql} - ($1::int - 1) AND ${todaySql}
             GROUP BY s.sale_date ORDER BY s.sale_date`, [days]);
+        // Days without sales are real zeros; fill them so charts and week-over-week comparisons stay honest.
+        const salesTrend = salesRows.length ? zeroFillDays(summary.today, days, salesRows) : [];
         const { rows: topProducts } = await client.query(`SELECT p.id, p.name, p.brand,
             SUM(s.quantity_sold) AS units, SUM(s.total_amount) AS revenue
             FROM sales_history s JOIN products p ON p.id = s.product_id

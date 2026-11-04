@@ -11,6 +11,8 @@ import pandas as pd
 from preprocess import FEATURES, clean_sales, feature_row
 from train_model import MODEL_PATH
 
+MAX_BRIDGE_DAYS = 28
+
 
 def load_model(path=MODEL_PATH):
     # Only load trusted local artifacts: joblib/pickle can execute code.
@@ -39,11 +41,21 @@ def forecast(artifact, history, product_id, category, brand, current_stock,
         raise ValueError('Future promotion flags must be 0 or 1')
     predictions = []
     stock = float(current_stock)
+    model = artifact['pipeline']
+    if not cold_start:
+        # Fill unrecorded days between the last sale and the start date with
+        # predictions, so lags are not left missing (and imputed as medians).
+        gap = pd.date_range(max(series.index.max() + pd.Timedelta(days=1),
+                                start - pd.Timedelta(days=MAX_BRIDGE_DAYS)),
+                            start - pd.Timedelta(days=1))
+        for date in gap:
+            row = feature_row(date, category or 'Unknown', brand or 'Unknown', 0, stock, series)
+            series.loc[date] = max(0., float(model.predict(pd.DataFrame([row])[FEATURES])[0]))
     for offset in range(horizon_days):
         date = start + pd.Timedelta(days=offset)
         promo = promotions.get(str(date.date()), 0)
         row = feature_row(date, category or 'Unknown', brand or 'Unknown', promo, stock, series)
-        demand = max(0., float(artifact['pipeline'].predict(pd.DataFrame([row])[FEATURES])[0]))
+        demand = max(0., float(model.predict(pd.DataFrame([row])[FEATURES])[0]))
         # Empirical one-step residual radius, widened with sqrt(h) for recursion.
         # This is an uncertainty estimate, not guaranteed multi-day coverage.
         radius = artifact['interval_radius'] * math.sqrt(offset + 1)

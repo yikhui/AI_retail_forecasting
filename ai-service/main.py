@@ -160,18 +160,16 @@ def predict(req: PredictRequest):
 
 @app.get("/sales-history/{product_id}", dependencies=[Depends(require_user)])
 def get_sales_history(product_id: int):
-    """Return aggregated monthly sales for chart display."""
+    """Return daily sales for the latest 26 weeks, for chart display."""
     with get_db() as db, db.cursor() as cur:
         cur.execute("""
-            SELECT 
-                TO_CHAR(sale_date, 'YYYY-MM') AS month,
-                SUM(quantity_sold) AS total_qty,
-                SUM(total_amount) AS total_revenue
+            SELECT sale_date::text AS sale_date, SUM(quantity_sold) AS quantity_sold
             FROM sales_history
             WHERE product_id = %s
-            GROUP BY TO_CHAR(sale_date, 'YYYY-MM')
-            ORDER BY month
-        """, (product_id,))
+              AND sale_date > (SELECT MAX(sale_date) - 182 FROM sales_history WHERE product_id = %s)
+            GROUP BY sale_date
+            ORDER BY sale_date
+        """, (product_id, product_id))
         rows = cur.fetchall()
 
     return {"product_id": product_id, "history": rows}

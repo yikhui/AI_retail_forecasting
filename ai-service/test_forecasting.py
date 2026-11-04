@@ -116,6 +116,25 @@ class ForecastTests(unittest.TestCase):
         self.assertEqual(capture.rows[14]['lag_14'], 101)
         self.assertEqual(capture.rows[1]['current_stock'], 899)
 
+    def test_gap_after_last_sale_is_bridged(self):
+        class Capture:
+            def __init__(self):
+                self.rows = []
+
+            def predict(self, frame):
+                self.rows.append(frame.iloc[0].to_dict())
+                return [5]
+
+        capture = Capture()
+        artifact = {**self.artifact, 'pipeline': capture}
+        # Dummy history ends 2025-03-31; start a week later.
+        result = forecast(artifact, self.data, 1, 'A', 'B', 1000, 3, '2025-04-08')
+        self.assertEqual(len(result['predictions']), 3)
+        self.assertEqual(result['predictions'][0]['date'], '2025-04-08')
+        self.assertEqual(len(capture.rows), 7 + 3)
+        self.assertEqual(capture.rows[7]['lag_1'], 5)
+        self.assertFalse(np.isnan(capture.rows[7]['rolling_mean_7']))
+
     def test_api_integration_and_access_guards(self):
         import main
         from fastapi import HTTPException

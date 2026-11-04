@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
@@ -10,15 +10,41 @@ const number = value => Number(value ?? 0).toLocaleString('en-MY', { maximumFrac
 const money = value => new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' }).format(value ?? 0);
 const shortDate = value => new Date(`${value}T00:00:00Z`).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-function StatCard({ title, value, detail, alert }) {
-  return <section className={`dashboard-card dashboard-stat${alert ? ' dashboard-stat-alert' : ''}`}>
-    <h2>{title}</h2><div className="dashboard-value">{value}</div><p>{detail}</p>
-  </section>;
+const icon = path => <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"
+  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
+const icons = {
+  products: icon('M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z'),
+  inventory: icon('M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'),
+  sales: icon('M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'),
+  alert: icon('M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z'),
+};
+
+// Secondary caveats live behind an info button so card text stays scannable.
+function InfoTip({ children }) {
+  const id = useId();
+  return <span className="dashboard-info">
+    <button type="button" className="dashboard-info-button" aria-label="More information" aria-describedby={id}
+      onKeyDown={event => event.key === 'Escape' && event.currentTarget.blur()}>i</button>
+    <span role="tooltip" id={id}>{children}</span>
+  </span>;
 }
 
-function TrendChart({ title, description, data, lines, empty, currency = false }) {
-  return <section className="dashboard-card dashboard-chart" aria-label={title}>
-    <h2>{title}</h2><p>{description}</p>
+function CardTitle({ title, note, link }) {
+  return <div className="dashboard-section-header">
+    <div className="dashboard-card-title"><h2>{title}</h2>{note && <InfoTip>{note}</InfoTip>}</div>{link}
+  </div>;
+}
+
+function StatCard({ title, value, detail, icon, to, alert }) {
+  const className = `dashboard-card dashboard-stat${alert ? ' dashboard-stat-alert' : ''}`;
+  const body = <><div className="dashboard-stat-top"><h2>{title}</h2><span className="dashboard-stat-icon">{icon}</span></div>
+    <div className="dashboard-value">{value}</div><p>{detail}</p></>;
+  return to ? <Link to={to} className={className}>{body}</Link> : <section className={className}>{body}</section>;
+}
+
+function TrendChart({ title, description, note, data, lines, empty, currency = false, hero = false }) {
+  return <section className={`dashboard-card dashboard-chart${hero ? ' dashboard-chart-hero' : ''}`} aria-label={title}>
+    <CardTitle title={title} note={note} /><p>{description}</p>
     {data.length === 0 ? <div className="dashboard-empty">{empty}</div> : <>
       <div className="dashboard-plot"><ResponsiveContainer width="100%" height="100%">
         <LineChart accessibilityLayer data={data} margin={{ top: 12, right: 16, bottom: 8, left: 4 }}>
@@ -51,13 +77,15 @@ export default function Dashboard() {
     axios.get('http://localhost:5000/api/dashboard', {
       headers: { Authorization: `Bearer ${token}` }, params: { days }, signal: controller.signal, timeout: 30000,
     }).then(response => setState({ data: response.data, error: '', loading: false })).catch(error => {
-      if (!controller.signal.aborted) setState({ data: null, loading: false,
-        error: error.response?.data?.message || 'Unable to load dashboard. Check your connection and retry.' });
+      if (!controller.signal.aborted) setState(current => ({ ...current, loading: false,
+        error: error.response?.data?.message || 'Unable to load dashboard. Check your connection and retry.' }));
     });
     return () => controller.abort();
   }, [token, days, revision]);
+  // Keep the previous figures on screen while new ones load, so the layout does not collapse.
+  const startLoading = () => setState(current => ({ ...current, error: '', loading: true }));
   function refresh() {
-    setState({ data: null, error: '', loading: true });
+    startLoading();
     setRevision(value => value + 1);
   }
   const { data, loading, error } = state;
@@ -77,59 +105,73 @@ export default function Dashboard() {
   return <Layout><main className="dashboard" aria-busy={loading}>
     <header className="dashboard-header"><div>
       <h1>Executive Overview</h1><p>Inventory, sales and saved demand forecasts in one place.</p></div>
-      <div className="dashboard-actions"><label>Sales & trend period<select value={days} onChange={event => {
-        setState({ data: null, error: '', loading: true }); setDays(event.target.value);
+      <div className="dashboard-actions">{loading && data && <span className="dashboard-updating" role="status">Updating…</span>}
+        <label>Sales & trend period<select value={days} onChange={event => {
+        startLoading(); setDays(event.target.value);
       }}><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
         <button type="button" onClick={refresh} disabled={loading}>Refresh</button></div>
     </header>
-    {loading && <div className="dashboard-notice" role="status">Loading dashboard analytics…</div>}
+    {loading && !data && <div className="dashboard-notice" role="status">Loading dashboard analytics…</div>}
     {error && <div className="dashboard-error" role="alert">{error} <button onClick={refresh}>Retry</button></div>}
-    {data && <>
+    {data && <div className={loading ? 'dashboard-stale' : undefined}>
       <div className="dashboard-stats">
-        <StatCard title="Total Products" value={number(summary.total_products)} detail="Across the entire product catalog" />
-        <StatCard title="Current Inventory" value={number(summary.current_inventory)} detail="Units currently on hand" />
-        <StatCard title="Monthly Sales" value={money(summary.monthly_sales)} detail={`${number(summary.monthly_units)} units · current month to date`} />
-        <StatCard title="Low Stock Alerts" value={number(summary.low_stock_count)} detail="Products below minimum stock" alert={Number(summary.low_stock_count) > 0} />
+        <StatCard title="Total Products" value={number(summary.total_products)} detail="Across the entire catalog" icon={icons.products} to="/inventory" />
+        <StatCard title="Current Inventory" value={number(summary.current_inventory)} detail="Units on hand" icon={icons.inventory} to="/inventory" />
+        <StatCard title="Monthly Sales" value={money(summary.monthly_sales)} detail={`${number(summary.monthly_units)} units · month to date`} icon={icons.sales} to="/sales" />
+        <StatCard title="Low Stock" value={number(summary.low_stock_count)} detail="Products below minimum" icon={icons.alert} to="/inventory"
+          alert={Number(summary.low_stock_count) > 0} />
       </div>
-      <div className="dashboard-grid">
-        <section className="dashboard-card"><h2>Forecast Summary</h2>
-          {Number(summary.forecast_products) ? <><div className="dashboard-value">{number(summary.forecast_demand)} <small>units</small></div>
-            <p>Saved demand for today and the next 29 days, across {number(summary.forecast_products)} products. Coverage depends on saved forecast horizons.</p>
-            <p>Last generated: {new Date(summary.forecast_updated_at).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })} (MYT)</p></>
-            : <p className="dashboard-empty">No saved forecasts for the next 30 days.</p>}
-          <Link to="/forecasting">Open Forecasting →</Link>
-        </section>
-        <section className="dashboard-card"><h2>Demand Trends</h2>
-          <div className="dashboard-value">{demandChange === null ? 'Insufficient data' : `${demandChange > 0 ? '+' : ''}${number(demandChange)}%`}</div>
-          <p>{demandChange === null ? 'Select 30 or 90 days with observations on all 14 completed days to compare demand.' : 'Units sold in the last 7 completed days versus the preceding 7 days.'}</p>
-          <p>{number(units(sales))} recorded units in the selected period.</p>
-        </section>
-      </div>
-      <div className="dashboard-grid">
-        <TrendChart title="Sales Trend" description={`Recorded daily sales revenue · last ${days} days (RM)`}
+      <div className="dashboard-main-grid">
+        <TrendChart hero title="Sales Trend" description={`${money(sales.reduce((total, row) => total + Number(row.revenue), 0))} revenue · last ${days} days`}
+          note="Imported sales use the product price at import time."
           data={sales} lines={[{ key: 'revenue', name: 'Sales revenue (RM)', color: '#0f766e' }]} currency empty="No sales recorded in this period." />
-        <TrendChart title="Forecast vs Actual" description="Units for products with saved forecasts. Missing actual observations appear as gaps."
+        <div className="dashboard-side">
+          <section className="dashboard-card"><CardTitle title="Demand Trend" note="Units sold in the last 7 completed days versus the 7 days before. Today is excluded because trading is still in progress." />
+            {demandChange === null ? <><div className="dashboard-value dashboard-value-muted">—</div>
+              <p>{Number(days) < 30 ? 'Choose 30 or 90 days to compare weeks.' : 'Not enough sales in the last 14 days to compare.'}</p></>
+              : <><div className={`dashboard-value ${demandChange >= 0 ? 'dashboard-up' : 'dashboard-down'}`}>
+                <span aria-hidden="true">{demandChange >= 0 ? '▲' : '▼'} </span>{demandChange > 0 ? '+' : ''}{number(demandChange)}%</div>
+                <p>Week over week</p></>}
+            <p className="dashboard-meta">{number(units(sales))} units sold in the last {days} days</p>
+          </section>
+          <section className="dashboard-card"><CardTitle title="Forecast Summary" link={<Link to="/forecasting">Open →</Link>}
+            note="Saved demand for today and the next 29 days. Coverage depends on saved forecast horizons, and forecasts may use the bundled demo model." />
+            {Number(summary.forecast_products) ? <><div className="dashboard-value">{number(summary.forecast_demand)} <small>units</small></div>
+              <p>Next 30 days · {number(summary.forecast_products)} products</p>
+              <p className="dashboard-meta">Generated {new Date(summary.forecast_updated_at).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'medium', timeStyle: 'short' })} MYT</p></>
+              : <div className="dashboard-empty">No saved forecasts for the next 30 days.</div>}
+          </section>
+        </div>
+      </div>
+      <div className="dashboard-grid">
+        <TrendChart title="Forecast vs Actual" description="Units for products with saved forecasts"
+          note="Days where actual sales were not recorded for every forecast product appear as gaps."
           data={data.forecastComparison} lines={[{ key: 'forecast', name: 'Forecast units', color: '#d97706', dashed: true }, { key: 'actual', name: 'Actual units', color: '#047857' }]}
           empty="Generate forecasts to see predicted demand alongside recorded sales." />
-        <TrendChart title="Inventory Trend" description="Daily last-observed stock (units). Unchanged balances carry forward; today's balance is provisional."
+        <TrendChart title="Inventory Trend" description="Total stock on hand (units)"
+          note="Uses the last recorded balance for each day; unchanged balances carry forward. Today's balance is provisional."
           data={data.inventoryTrend} lines={[{ key: 'units', name: 'Inventory units', color: '#0f766e' }]}
           empty={data.inventoryTracking ? 'Stock history starts when inventory is first recorded.' : 'Inventory tracking has not been enabled yet.'} />
-        <section className="dashboard-card"><div className="dashboard-section-header"><h2>Low Stock Alerts</h2><Link to="/inventory">View inventory →</Link></div>
-          <p>{number(summary.low_stock_count)} products need attention. Showing up to 8 lowest stock balances.</p>
+      </div>
+      <div className="dashboard-grid">
+        <section className="dashboard-card"><CardTitle title="Low Stock Alerts" link={<Link to="/inventory">View inventory →</Link>} />
+          <p>{number(summary.low_stock_count)} products need attention{Number(summary.low_stock_count) > 8 ? ' · 8 lowest shown' : ''}</p>
           {!data.lowStock.length ? <div className="dashboard-empty">All products meet their minimum stock levels.</div> : <ul className="dashboard-alerts">
             {data.lowStock.map(item => <li key={item.id}><div><strong>{item.name}</strong><span>{item.brand} · ID {item.id}</span></div>
               <div><strong className="dashboard-danger">{number(item.current_stock)} left</strong><span>Minimum: {number(item.minimum_stock)}</span></div></li>)}
           </ul>}
         </section>
+        <section className="dashboard-card"><CardTitle title="Top Products" link={<Link to="/sales">View sales →</Link>} />
+          <p>Top 5 by units sold · last {days} days</p>
+          {!data.topProducts.length ? <div className="dashboard-empty">No product sales recorded in this period.</div> : <div className="dashboard-table-wrap"><table>
+            <thead><tr><th scope="col">#</th><th scope="col">Product</th><th scope="col" className="dashboard-num">Units</th><th scope="col" className="dashboard-num">Sales</th></tr></thead>
+            <tbody>{data.topProducts.map((product, index) => <tr key={product.id}><td>{index + 1}</td>
+              <th scope="row"><span className="dashboard-product">{product.name}</span><span className="dashboard-product-brand">{product.brand}</span></th>
+              <td className="dashboard-num">{number(product.units)}</td><td className="dashboard-num">{money(product.revenue)}</td></tr>)}</tbody>
+          </table></div>}
+        </section>
       </div>
-      <section className="dashboard-card"><div className="dashboard-section-header"><h2>Top Products</h2><Link to="/sales">View sales →</Link></div>
-        <p>Top 5 by units sold in the last {days} days.</p>
-        {!data.topProducts.length ? <div className="dashboard-empty">No product sales recorded in this period.</div> : <div className="dashboard-table-wrap"><table>
-          <thead><tr><th scope="col">Rank</th><th scope="col">Product</th><th scope="col">Brand</th><th scope="col">Units sold</th><th scope="col">Sales (RM)</th></tr></thead>
-          <tbody>{data.topProducts.map((product, index) => <tr key={product.id}><td>{index + 1}</td><th scope="row">{product.name}</th><td>{product.brand}</td><td>{number(product.units)}</td><td>{money(product.revenue)}</td></tr>)}</tbody>
-        </table></div>}
-      </section>
-      <p className="dashboard-footnote">Calendar dates use Asia/Kuala_Lumpur. Imported revenue uses the product price at import time. Saved forecasts may use the bundled demo model; review Forecasting before relying on predictions.</p>
-    </>}
+      <p className="dashboard-footnote">All dates use Malaysia time (MYT).</p>
+    </div>}
   </main></Layout>;
 }

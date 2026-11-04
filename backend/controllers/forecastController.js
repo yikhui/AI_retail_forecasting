@@ -140,12 +140,12 @@ exports.getSalesHistory = async (req, res) => {
             // Fallback to direct DB query if AI service is down
             try {
                 const { rows } = await db.query(
-                    `SELECT TO_CHAR(sale_date, 'YYYY-MM') AS month,
-                            SUM(quantity_sold) AS total_qty,
-                            SUM(total_amount) AS total_revenue
-                     FROM sales_history WHERE product_id = $1
-                     GROUP BY TO_CHAR(sale_date, 'YYYY-MM')
-                     ORDER BY month`,
+                    `SELECT sale_date::text AS sale_date, SUM(quantity_sold) AS quantity_sold
+                     FROM sales_history
+                     WHERE product_id = $1
+                       AND sale_date > (SELECT MAX(sale_date) - 182 FROM sales_history WHERE product_id = $1)
+                     GROUP BY sale_date
+                     ORDER BY sale_date`,
                     [product_id]
                 );
                 return res.json({ product_id: parseInt(product_id), history: rows });
