@@ -15,7 +15,9 @@
   cursor: pointer;
 }
 
-.inventory-import-button:hover { background: #f4f7f7; }
+.inventory-import-button:hover {
+  background: #f4f7f7;
+}
 
 .inventory-import-dialog {
   margin: auto;
@@ -30,16 +32,69 @@
   box-shadow: 0 24px 64px rgb(23 43 42 / 20%);
 }
 
-.inventory-import-dialog::backdrop { background: rgb(15 23 42 / 45%); }
-.inventory-import-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.inventory-import-heading h2 { margin: 0; font-size: 1.25rem; font-weight: 700; }
-.inventory-import-close { width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--color-text-muted); font-size: 1.5rem; cursor: pointer; }
-.inventory-import-close:hover { background: #f4f7f7; }
-.inventory-import-dialog p { margin: 8px 0 16px; color: var(--color-text-muted); font-size: 0.875rem; line-height: 1.6; }
-.inventory-import-dialog h3 { margin: 0; font-size: 0.9rem; font-weight: 600; }
-.inventory-import-template { margin-top: 24px; padding: 20px; border: 1px solid var(--color-border); border-radius: 10px; background: #f4f7f7; }
-.inventory-import-upload { margin-top: 24px; }
-.inventory-import-primary { background: var(--color-primary); border-color: var(--color-primary); color: white; }
-.inventory-import-primary:hover { background: var(--color-primary-hover); }
-.inventory-import-dialog button:disabled { opacity: 0.6; cursor: wait; }
-.inventory-import-upload [role="status"] { display: block; margin-top: 12px; font-size: 0.85rem; color: var(--color-text-muted); }
+.inventory-import-dialog::backdrop {
+  background: rgb(15 23 42 / 45%);
+}
+.inventory-import-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.inventory-import-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.inventory-import-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.inventory-import-close:hover {
+  background: #f4f7f7;
+}
+.inventory-import-dialog p {
+  margin: 8px 0 16px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.inventory-import-dialog h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.inventory-import-template {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #f4f7f7;
+}
+.inventory-import-upload {
+  margin-top: 24px;
+}
+.inventory-import-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+.inventory-import-primary:hover {
+  background: var(--color-primary-hover);
+}
+.inventory-import-dialog button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.inventory-import-upload [role="status"] {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}

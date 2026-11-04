@@ -1,24 +1,112 @@
-.sales-page { padding: 32px; color: var(--color-text); min-width: 0; }
-.sales-page h1 { margin: 0; font-size: 1.75rem; font-weight: 800; }
-.sales-page h2 { font-size: 1.15rem; margin-top: 0; }
-.sales-muted { color: var(--color-text-muted); }
-.sales-card { background: white; border: 1px solid var(--color-border); border-radius: 12px; padding: 24px; margin-top: 24px; }
-.sales-card code { display: block; overflow-x: auto; padding: 12px; background: var(--color-background); border-radius: 6px; }
-.sales-card p { line-height: 1.6; }
-.sales-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
-.sales-actions label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.sales-actions input { padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; max-width: 100%; }
-.sales-actions input[type=number] { width: 110px; }
-.sales-actions button { padding: 9px 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; color: #334155; cursor: pointer; }
-.sales-actions .sales-primary { background: var(--color-primary); color: white; border-color: var(--color-primary); }
-.sales-actions button:disabled { opacity: .5; cursor: not-allowed; }
-.sales-error { color: #991b1b; background: #fee2e2; padding: 12px; border-radius: 6px; }
-.sales-success { color: #166534; background: #dcfce7; padding: 12px; border-radius: 6px; }
-.sales-errors { max-height: 220px; overflow-y: auto; color: #991b1b; }
-.sales-table-wrap { overflow-x: auto; margin-top: 20px; }
-.sales-card table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; }
-.sales-card th, .sales-card td { padding: 12px; border-bottom: 1px solid var(--color-border); }
-.sales-card th { background: var(--color-background); color: var(--color-text-muted); }
+.sales-page {
+  padding: 32px;
+  color: var(--color-text);
+  min-width: 0;
+}
+.sales-page h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+.sales-page h2 {
+  font-size: 1.15rem;
+  margin-top: 0;
+}
+.sales-muted {
+  color: var(--color-text-muted);
+}
+.sales-card {
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 24px;
+}
+.sales-card code {
+  display: block;
+  overflow-x: auto;
+  padding: 12px;
+  background: var(--color-background);
+  border-radius: 6px;
+}
+.sales-card p {
+  line-height: 1.6;
+}
+.sales-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 18px;
+}
+.sales-actions label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.sales-actions input {
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  max-width: 100%;
+}
+.sales-actions input[type="number"] {
+  width: 110px;
+}
+.sales-actions button {
+  padding: 9px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  cursor: pointer;
+}
+.sales-actions .sales-primary {
+  background: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+.sales-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sales-error {
+  color: #991b1b;
+  background: #fee2e2;
+  padding: 12px;
+  border-radius: 6px;
+}
+.sales-success {
+  color: #166534;
+  background: #dcfce7;
+  padding: 12px;
+  border-radius: 6px;
+}
+.sales-errors {
+  max-height: 220px;
+  overflow-y: auto;
+  color: #991b1b;
+}
+.sales-table-wrap {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+.sales-card table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+}
+.sales-card th,
+.sales-card td {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.sales-card th {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+}
 /* Keep the import redesign local to the highlighted upload section. */
 .sales-card[aria-labelledby="import-title"] {
   display: grid;
@@ -31,7 +119,7 @@
   margin: 0;
   font-size: 1.2rem;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 .sales-card[aria-labelledby="import-title"] > p,
 .sales-card[aria-labelledby="import-title"] > code,
@@ -41,7 +129,7 @@
 }
 .sales-card[aria-labelledby="import-title"] > h2 + p {
   margin-top: -8px;
-  font-size: .875rem;
+  font-size: 0.875rem;
   color: var(--color-text-muted);
 }
 .sales-card[aria-labelledby="import-title"] > code {
@@ -50,11 +138,11 @@
   border: 1px solid #dcebe8;
   border-radius: 8px;
   color: #115e59;
-  font-size: .85rem;
+  font-size: 0.85rem;
   line-height: 1.6;
 }
 .sales-card[aria-labelledby="import-title"] > .sales-muted {
-  font-size: .8125rem;
+  font-size: 0.8125rem;
   line-height: 1.75;
   max-width: 100ch;
 }
@@ -63,12 +151,14 @@
   grid-row: 1;
   align-self: center;
   color: var(--color-primary);
-  font-size: .8125rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.sales-card[aria-labelledby="import-title"] > a:hover { color: var(--color-primary-hover); }
+.sales-card[aria-labelledby="import-title"] > a:hover {
+  color: var(--color-primary-hover);
+}
 .sales-card[aria-labelledby="import-title"] > .sales-actions {
   grid-column: 1 / -1;
   display: grid;
@@ -79,14 +169,14 @@
   border-top: 1px solid var(--color-border);
 }
 .sales-card[aria-labelledby="import-title"] .sales-actions > label {
-  font-size: .875rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .sales-card[aria-labelledby="import-title"] input[type="file"] {
   width: 100%;
   min-width: 0;
   padding: 5px;
-  font-size: .8125rem;
+  font-size: 0.8125rem;
   color: var(--color-text-muted);
   background: #fafcfc;
   border-color: #cddbd9;
@@ -103,22 +193,57 @@
   font-weight: 600;
   cursor: pointer;
 }
-.sales-card[aria-labelledby="import-title"] input:not(:disabled)::file-selector-button:hover { background: #d6e6e2; }
+.sales-card[aria-labelledby="import-title"]
+  input:not(:disabled)::file-selector-button:hover {
+  background: #d6e6e2;
+}
 .sales-card[aria-labelledby="import-title"] .sales-actions button {
   min-height: 44px;
-  font-size: .875rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
-.sales-card[aria-labelledby="import-title"] .sales-actions button:not(:disabled):hover { background: #f0f7f6; border-color: #83aaa4; }
-.sales-card[aria-labelledby="import-title"] .sales-actions .sales-primary:not(:disabled):hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+.sales-card[aria-labelledby="import-title"]
+  .sales-actions
+  button:not(:disabled):hover {
+  background: #f0f7f6;
+  border-color: #83aaa4;
+}
+.sales-card[aria-labelledby="import-title"]
+  .sales-actions
+  .sales-primary:not(:disabled):hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
 @media (max-width: 1000px) {
-  .sales-card[aria-labelledby="import-title"] > .sales-actions { grid-template-columns: minmax(0, 1fr) auto auto; }
-  .sales-card[aria-labelledby="import-title"] .sales-actions > label { grid-column: 1 / -1; }
+  .sales-card[aria-labelledby="import-title"] > .sales-actions {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .sales-card[aria-labelledby="import-title"] .sales-actions > label {
+    grid-column: 1 / -1;
+  }
 }
 @media (max-width: 700px) {
-  .sales-card[aria-labelledby="import-title"] { grid-template-columns: minmax(0, 1fr); padding: 20px; }
-  .sales-card[aria-labelledby="import-title"] > a { grid-column: 1; grid-row: auto; justify-self: start; }
-  .sales-card[aria-labelledby="import-title"] > .sales-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sales-card[aria-labelledby="import-title"] input[type="file"] { grid-column: 1 / -1; }
+  .sales-card[aria-labelledby="import-title"] {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+  .sales-card[aria-labelledby="import-title"] > a {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+  .sales-card[aria-labelledby="import-title"] > .sales-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sales-card[aria-labelledby="import-title"] input[type="file"] {
+    grid-column: 1 / -1;
+  }
 }
-@media (max-width: 700px) { .sales-page { padding: 16px; } .sales-card { padding: 16px; } }
+@media (max-width: 700px) {
+  .sales-page {
+    padding: 16px;
+  }
+  .sales-card {
+    padding: 16px;
+  }
+}
