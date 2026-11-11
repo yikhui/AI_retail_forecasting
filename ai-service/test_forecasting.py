@@ -62,6 +62,10 @@ class ForecastTests(unittest.TestCase):
         self.assertEqual(sum(self.metrics[k] for k in ['train_samples', 'test_samples',
                                                      'calibration_samples']), len(self.data))
         self.assertEqual(self.artifact['metrics'], self.metrics)
+        before = self.path.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            train(self.data, self.path)
+        self.assertEqual(before, self.path.read_bytes())
 
     def test_forecast_unseen_categories_and_reorder(self):
         result = forecast(self.artifact, self.data, 1, 'New category', 'New brand',

@@ -60,7 +60,7 @@ exports.getProducts = async (req, res) => {
         const dataQuery = `
             SELECT p.id, p.sku, p.name as product_name, p.brand, p.category, p.description,
                    p.price as unit_price, p.supplier, p.image_url,
-                   i.quantity_in_stock as current_stock, i.minimum_stock, i.last_restock_date
+                   COALESCE(i.quantity_in_stock,0) as current_stock, COALESCE(i.minimum_stock,10) AS minimum_stock, i.last_restock_date
             FROM products p
             LEFT JOIN inventory i ON p.id = i.product_id
             ${conditions}
@@ -186,7 +186,7 @@ exports.updateProduct = async (req, res) => {
             return res.status(404).json({ message: 'Product not found' });
         }
 
-        await connection.query(
+        const inventoryUpdate = await connection.query(
             `UPDATE inventory
              SET quantity_in_stock = COALESCE($1, quantity_in_stock),
                  minimum_stock     = COALESCE($2, minimum_stock),
@@ -200,6 +200,11 @@ exports.updateProduct = async (req, res) => {
                 last_restock_date !== undefined
             ]
         );
+        if (inventoryUpdate.rowCount === 0) {
+            await connection.query(`INSERT INTO inventory(product_id,quantity_in_stock,minimum_stock,last_restock_date)
+                VALUES ($1,$2,$3,$4) ON CONFLICT (product_id) DO NOTHING`,
+                [id, Number(current_stock ?? 0), Number(minimum_stock ?? 10), last_restock_date || null]);
+        }
 
         await connection.query('COMMIT');
         res.json({ message: 'Product updated successfully' });

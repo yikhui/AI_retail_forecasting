@@ -3,7 +3,6 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
-from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 NUMERIC = ['month', 'day_of_week', 'day_of_month', 'is_weekend',

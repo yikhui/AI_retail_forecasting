@@ -22,14 +22,14 @@ exports.getReport = async (req, res) => {
         if (type === 'forecast') {
             result = await db.query(`WITH latest AS (
                 SELECT DISTINCT ON (f.product_id, f.forecast_date) f.*
-                FROM forecast_results f
+                FROM current_forecast_results f
                 WHERE f.forecast_date >= COALESCE($1::date, (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')::date)
                   AND f.forecast_date <= COALESCE($2::date, COALESCE($1::date, (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')::date) + 29)
                 ORDER BY f.product_id, f.forecast_date, f.created_at DESC, f.id DESC)
                 SELECT p.id AS product_id, p.sku, p.name, p.brand, p.category,
                   to_char(f.forecast_date, 'YYYY-MM-DD') AS forecast_date,
                   f.predicted_demand, f.confidence_interval_lower, f.confidence_interval_upper,
-                  f.created_at AS generated_at
+                  f.created_at AS generated_at, f.model_name, f.model_version, f.forecast_run_id
                 FROM latest f JOIN products p ON p.id = f.product_id
                 WHERE ($3 = '' OR p.sku = $3)
                 ORDER BY f.forecast_date, p.id`, [startDate || null, endDate || null, sku.trim()]);

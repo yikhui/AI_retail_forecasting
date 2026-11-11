@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import Login from './pages/Login';
@@ -6,11 +6,11 @@ import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import Forecasting from './pages/Forecasting';
 import Sales from './pages/Sales';
-import Recommendations from './pages/Recommendations';
 import Reports from './pages/Reports';
 import Users from './pages/Users';
 import { ROLES } from './utils/permissions';
-import './App.css';
+
+const ModelAnalytics = lazy(() => import('./pages/ModelAnalytics'));
 
 // Protected Route Component
 const ProtectedRoute = ({ children, roles = ROLES }) => {
@@ -66,7 +66,8 @@ function App() {
             }
           />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/recommendations" element={<ProtectedRoute><Recommendations /></ProtectedRoute>} />
+          <Route path="/recommendations" element={<ProtectedRoute><Navigate to="/forecasting" replace /></ProtectedRoute>} />
+          <Route path="/model-analytics" element={<ProtectedRoute><Suspense fallback={<p role="status">Loading analytics…</p>}><ModelAnalytics /></Suspense></ProtectedRoute>} />
           <Route path="/sales" element={<ProtectedRoute><Sales /></ProtectedRoute>} />
           <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
           <Route path="/users" element={<ProtectedRoute roles={['Admin']}><Users /></ProtectedRoute>} />

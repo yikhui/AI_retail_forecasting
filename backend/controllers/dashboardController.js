@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { recommendations } = require('../utils/forecastAdvice');
 
 // All calendar boundaries use the store timezone, independent of the DB host.
 const todaySql = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')::date";
@@ -24,25 +25,26 @@ exports.getDashboard = async (req, res) => {
         const { rows: [summary] } = await client.query(`WITH clock AS (SELECT ${todaySql} AS today)
             SELECT (SELECT COUNT(*) FROM products) AS total_products,
               (SELECT COALESCE(SUM(quantity_in_stock), 0) FROM inventory) AS current_inventory,
-              (SELECT COUNT(*) FROM inventory WHERE quantity_in_stock < minimum_stock) AS low_stock_count,
+              (SELECT COUNT(*) FROM products p LEFT JOIN inventory i ON i.product_id=p.id
+                WHERE COALESCE(i.quantity_in_stock,0) < COALESCE(i.minimum_stock,10)) AS low_stock_count,
               (SELECT COALESCE(SUM(total_amount), 0) FROM sales_history, clock
                 WHERE sale_date BETWEEN date_trunc('month', today)::date AND today) AS monthly_sales,
               (SELECT COALESCE(SUM(quantity_sold), 0) FROM sales_history, clock
                 WHERE sale_date BETWEEN date_trunc('month', today)::date AND today) AS monthly_units,
               (SELECT COALESCE(SUM(predicted_demand), 0) FROM (
                 SELECT DISTINCT ON (product_id, forecast_date) product_id, forecast_date, predicted_demand
-                FROM forecast_results, clock WHERE forecast_date BETWEEN today AND today + 29
+                FROM current_forecast_results, clock WHERE forecast_date BETWEEN today AND today + 29
                 ORDER BY product_id, forecast_date, created_at DESC, id DESC) latest) AS forecast_demand,
-              (SELECT COUNT(DISTINCT product_id) FROM forecast_results, clock
+              (SELECT COUNT(DISTINCT product_id) FROM current_forecast_results, clock
                 WHERE forecast_date BETWEEN today AND today + 29) AS forecast_products,
-              (SELECT MAX(created_at) FROM forecast_results, clock
+              (SELECT MAX(created_at) FROM current_forecast_results, clock
                 WHERE forecast_date BETWEEN today AND today + 29) AS forecast_updated_at,
               to_char(today, 'YYYY-MM-DD') AS today FROM clock`);
         const { rows: lowStock } = await client.query(`SELECT p.id, p.name, p.brand,
-            i.quantity_in_stock AS current_stock, i.minimum_stock
-            FROM products p JOIN inventory i ON i.product_id = p.id
-            WHERE i.quantity_in_stock < i.minimum_stock
-            ORDER BY i.quantity_in_stock ASC, p.id LIMIT 8`);
+            COALESCE(i.quantity_in_stock,0) AS current_stock, COALESCE(i.minimum_stock,10) AS minimum_stock
+            FROM products p LEFT JOIN inventory i ON i.product_id = p.id
+            WHERE COALESCE(i.quantity_in_stock,0) < COALESCE(i.minimum_stock,10)
+            ORDER BY COALESCE(i.quantity_in_stock,0) ASC, p.id LIMIT 8`);
         const { rows: salesRows } = await client.query(`SELECT to_char(s.sale_date, 'YYYY-MM-DD') AS date,
             SUM(s.quantity_sold) AS units, SUM(s.total_amount) AS revenue
             FROM sales_history s WHERE s.sale_date BETWEEN ${todaySql} - ($1::int - 1) AND ${todaySql}
@@ -84,9 +86,10 @@ exports.getDashboard = async (req, res) => {
                 GROUP BY d.day ORDER BY d.day`, [days]);
             inventoryTrend = result.rows;
         }
+        const reorderRecommendations = await recommendations(client);
         await client.query('COMMIT');
         res.json({ days, summary, lowStock, salesTrend, topProducts, forecastComparison,
-            inventoryTrend, inventoryTracking: tracking.enabled });
+            inventoryTrend, inventoryTracking: tracking.enabled, recommendations: reorderRecommendations });
     } catch (error) {
         if (client) await client.query('ROLLBACK').catch(() => {});
         console.error('Dashboard analytics failed:', error.message);

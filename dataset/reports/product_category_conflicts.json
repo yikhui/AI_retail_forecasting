@@ -1,0 +1,186 @@
+[
+  {
+    "product_id": "P0001",
+    "category_records": {
+      "electronics": 760,
+      "groceries": 2280,
+      "toys": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0002",
+    "category_records": {
+      "clothing": 760,
+      "toys": 760,
+      "groceries": 1520,
+      "electronics": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0003",
+    "category_records": {
+      "clothing": 760,
+      "groceries": 760,
+      "electronics": 760,
+      "furniture": 760,
+      "toys": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0004",
+    "category_records": {
+      "electronics": 760,
+      "groceries": 3040
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0005",
+    "category_records": {
+      "groceries": 1520,
+      "electronics": 760,
+      "toys": 760,
+      "clothing": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0006",
+    "category_records": {
+      "toys": 1520,
+      "clothing": 760,
+      "groceries": 1520
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0007",
+    "category_records": {
+      "groceries": 3040,
+      "toys": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0008",
+    "category_records": {
+      "electronics": 760,
+      "groceries": 1520,
+      "clothing": 760,
+      "furniture": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0009",
+    "category_records": {
+      "clothing": 1520,
+      "groceries": 2280
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0010",
+    "category_records": {
+      "furniture": 760,
+      "groceries": 3040
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0011",
+    "category_records": {
+      "furniture": 760,
+      "groceries": 760,
+      "electronics": 1520,
+      "clothing": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0012",
+    "category_records": {
+      "groceries": 760,
+      "electronics": 1520,
+      "furniture": 1520
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0013",
+    "category_records": {
+      "toys": 760,
+      "groceries": 3040
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0014",
+    "category_records": {
+      "groceries": 1520,
+      "electronics": 760,
+      "furniture": 1520
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0015",
+    "category_records": {
+      "toys": 760,
+      "clothing": 760,
+      "groceries": 1520,
+      "furniture": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0016",
+    "category_records": {
+      "groceries": 760,
+      "clothing": 760,
+      "electronics": 760,
+      "furniture": 760,
+      "toys": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0017",
+    "category_records": {
+      "toys": 2280,
+      "furniture": 760,
+      "clothing": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0018",
+    "category_records": {
+      "groceries": 760,
+      "clothing": 1520,
+      "furniture": 1520
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0019",
+    "category_records": {
+      "furniture": 1520,
+      "clothing": 1520,
+      "groceries": 760
+    },
+    "affected_records": 3800
+  },
+  {
+    "product_id": "P0020",
+    "category_records": {
+      "furniture": 2280,
+      "clothing": 760,
+      "toys": 760
+    },
+    "affected_records": 3800
+  }
+]

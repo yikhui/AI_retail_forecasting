@@ -58,7 +58,34 @@ exports.uploadSales = async (req, res) => {
             await client.query('ROLLBACK');
             return res.status(400).json({ message: 'CSV validation failed. No records imported.', errors: errors.slice(0, 100), errorCount: errors.length });
         }
+        // Sum across all dates so one upload cannot oversell through smaller rows.
+        const quantities = new Map();
+        for (const row of parsed.rows) quantities.set(Number(row.product_id), (quantities.get(Number(row.product_id)) || 0) + Number(row.units_sold));
+        const inventory = await client.query('SELECT product_id, quantity_in_stock FROM inventory WHERE product_id = ANY($1::int[]) ORDER BY product_id FOR UPDATE', [ids]);
+        const stock = new Map(inventory.rows.map(row => [row.product_id, Number(row.quantity_in_stock)]));
+        const stockErrors = [];
+        for (const [id, quantity] of quantities) {
+            const available = stock.get(id) || 0;
+            if (quantity > available) {
+                const first = parsed.rows.find(row => Number(row.product_id) === id);
+                stockErrors.push({ row: first.row, message: `Insufficient stock for ${first.sku || 'product ' + id}: ${quantity} units uploaded, ${available} available. Receive stock before importing.` });
+            }
+        }
+        if (stockErrors.length) {
+            await client.query('ROLLBACK');
+            return res.status(409).json({ message: 'Insufficient stock. No sales imported or inventory changed.', errors: stockErrors.slice(0, 100), errorCount: stockErrors.length });
+        }
         if (req.path === '/validate') { await client.query('ROLLBACK'); return res.json({ message: 'CSV is valid', validRows: parsed.rows.length }); }
+        await client.query("SELECT set_config('app.stock_reason',$1,true), set_config('app.actor_id',$2,true)", ['sales_import', String(req.user?.id || '')]);
+        for (const [id, quantity] of quantities) {
+            if (quantity === 0) continue;
+            const updated = await client.query(`UPDATE inventory SET quantity_in_stock = quantity_in_stock - $2::bigint
+                WHERE product_id = $1 AND quantity_in_stock >= $2::bigint RETURNING quantity_in_stock`, [id, quantity]);
+            if (updated.rowCount !== 1) {
+                await client.query('ROLLBACK');
+                return res.status(409).json({ message: 'Stock changed during import. No sales imported or inventory changed. Validate the file and retry.' });
+            }
+        }
         for (let offset = 0; offset < parsed.rows.length; offset += 500) {
             const params = [], tuples = parsed.rows.slice(offset, offset + 500).map(row => {
                 const n = params.length;
@@ -68,7 +95,7 @@ exports.uploadSales = async (req, res) => {
             await client.query('INSERT INTO sales_history (product_id,sale_date,quantity_sold,total_amount,promotion_flag) VALUES ' + tuples.join(','), params);
         }
         await client.query('COMMIT');
-        res.status(201).json({ message: 'Historical sales imported successfully', importedRows: parsed.rows.length });
+        res.status(201).json({ message: 'Sales imported and inventory deducted successfully', importedRows: parsed.rows.length, deductedUnits: [...quantities.values()].reduce((sum, quantity) => sum + quantity, 0) });
     } catch (error) {
         if (client) await client.query('ROLLBACK').catch(() => {});
         console.error('Sales import:', error.message);

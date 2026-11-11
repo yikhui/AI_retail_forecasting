@@ -1,0 +1,36 @@
+{
+  "source": "D:\\Dataset\\sales_data.csv",
+  "fingerprint": "96f107b42042d5b21fcae88c7dfc98aab036788aaae73fb3605546cfc06135ff",
+  "original_records": 76000,
+  "cleaned_records": 22800,
+  "category_records": {
+    "Furniture": 13680,
+    "Electronics": 9120
+  },
+  "product_ids": 16,
+  "stores": 5,
+  "series": 30,
+  "cross_store_category_conflicts": 20,
+  "exact_duplicates_removed": 0,
+  "identity_policy": "store_local; user authorized 2026-11-11; raw identifiers preserved",
+  "provenance": "Local user-supplied Kaggle CSV; synthetic status unverified",
+  "columns": [
+    "date",
+    "store_id",
+    "product_id",
+    "category",
+    "Region",
+    "Inventory Level",
+    "units_sold",
+    "Units Ordered",
+    "Price",
+    "Discount",
+    "Weather Condition",
+    "Promotion",
+    "Competitor Pricing",
+    "Seasonality",
+    "Epidemic",
+    "Demand"
+  ],
+  "status": "validated"
+}

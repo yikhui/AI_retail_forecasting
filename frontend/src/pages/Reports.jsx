@@ -8,7 +8,7 @@ import './Reports.css';
 const common = [['sku', 'SKU'], ['name', 'Product'], ['brand', 'Brand'], ['category', 'Category']];
 const columns = {
   forecast: [...common, ['forecast_date', 'Forecast date'], ['predicted_demand', 'Forecast demand'],
-    ['confidence_interval_lower', 'Lower bound'], ['confidence_interval_upper', 'Upper bound'], ['generated_at', 'Prediction saved at']],
+    ['confidence_interval_lower', 'Lower bound'], ['confidence_interval_upper', 'Upper bound'], ['model_name', 'Model'], ['model_version', 'Model version'], ['generated_at', 'Prediction saved at']],
   inventory: [...common, ['supplier', 'Supplier'], ['unit_price', 'Unit price (RM)'], ['current_stock', 'Current stock'],
     ['minimum_stock', 'Minimum stock'], ['stock_value', 'Stock value (RM)'], ['status', 'Status'], ['last_restock_date', 'Last restock date']],
 };
@@ -79,7 +79,7 @@ export default function Reports() {
           </select></label>}
         </div>
         <p className="reports-muted reports-note">{type === 'forecast'
-          ? 'Latest saved prediction per product and date. Leave To blank for 30 days from From. Generate predictions in Forecasting if no saved results exist. Bounds are approximate; saved forecasts may use the demo model.'
+          ? 'Latest operational forecast run for each product, with model version. Leave To blank for 30 days from From. Dataset scenarios remain separate. Bounds are unavailable for models without calibrated intervals.'
           : 'Current inventory balances. Stock value uses the current unit price. Below minimum includes out-of-stock products when their minimum is above zero.'}</p>
         <button className="reports-primary" disabled={busy} type="submit">{busy ? 'Generating…' : 'Generate report'}</button>
       </form>
@@ -95,7 +95,7 @@ export default function Reports() {
         {' · '}{report.type === 'forecast'
           ? `${number(rows.reduce((sum, row) => sum + Number(row.predicted_demand), 0))} forecast units`
           : `${number(rows.reduce((sum, row) => sum + Number(row.current_stock), 0))} units · RM ${number(rows.reduce((sum, row) => sum + Number(row.stock_value), 0))} stock value`}</p>
-      {!rows.length ? <p className="reports-empty">No matching records. Adjust your filters{report.type === 'forecast' ? ' or generate a forecast first' : ''}, then generate the report again.</p> : <>
+      {!rows.length ? <p className="reports-empty">No matching records. Adjust your filters{report.type === 'forecast' ? '. Dataset forecasts are viewed on Forecating' : ''}, then generate the report again.</p> : <>
         <p className="reports-muted reports-note">CSV includes all matching rows from this report, across every page.</p>
         <div className="reports-table-wrap" tabIndex={0} role="region" aria-label="Report results table">
           <table><caption className="reports-caption">{report.type === 'forecast' ? 'Saved daily demand forecasts' : 'Current inventory by product'}</caption>

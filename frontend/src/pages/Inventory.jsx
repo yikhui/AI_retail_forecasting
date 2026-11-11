@@ -5,6 +5,7 @@ import Layout from '../components/Layout';
 import ProductTable from '../components/ProductTable';
 import ProductModal from '../components/ProductModal';
 import './Inventory.css';
+import StockTransaction from '../components/StockTransaction';
 
 const Inventory = () => {
   const { token, user } = useContext(AuthContext);
@@ -187,6 +188,7 @@ const Inventory = () => {
           </div>
         </div>
 
+        <StockTransaction onComplete={fetchProducts} />
         {/* Table Card */}
         <div style={{ background: 'white', borderRadius: '12px', border: '1px solid #dce5e4', overflow: 'hidden' }}>
           {/* Filter Bar */}

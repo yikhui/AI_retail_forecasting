@@ -20,8 +20,9 @@ test('recommendation preserves decimal quantities in API and persistence', async
     assert.equal(res.code, 200);
     assert.equal(res.body.data.recommended_reorder, 0.5);
     assert.equal(calls[0].options.headers.Authorization, 'Bearer session');
-    assert.deepEqual(calls.find(call => call.sql?.includes('INSERT INTO forecast_results')).args,
+    assert.deepEqual(calls.find(call => call.sql?.includes('INSERT INTO forecast_results')).args.slice(0,6),
         [1, '2026-10-18', 20.5, 10, 30, 0.5]);
+    assert.ok(!calls.some(call => call.sql?.includes('DELETE FROM forecast_results')));
     assert.ok(calls.some(call => call.sql === 'COMMIT'));
 });
 

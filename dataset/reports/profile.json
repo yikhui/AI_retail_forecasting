@@ -1,0 +1,104 @@
+{
+  "source": "D:\\Dataset\\sales_data.csv",
+  "sha256": "96f107b42042d5b21fcae88c7dfc98aab036788aaae73fb3605546cfc06135ff",
+  "total_records": 76000,
+  "columns": [
+    "Date",
+    "Store ID",
+    "Product ID",
+    "Category",
+    "Region",
+    "Inventory Level",
+    "Units Sold",
+    "Units Ordered",
+    "Price",
+    "Discount",
+    "Weather Condition",
+    "Promotion",
+    "Competitor Pricing",
+    "Seasonality",
+    "Epidemic",
+    "Demand"
+  ],
+  "essential_columns": {
+    "date": "Date",
+    "product": "Product ID",
+    "store": "Store ID",
+    "category": "Category",
+    "sales": "Units Sold"
+  },
+  "expected_optional_columns_missing": [
+    "Demand Forecast",
+    "Holiday/Promotion"
+  ],
+  "optional_notes": "Promotion is present separately; no known holiday flag. Demand is not assumed equivalent to Demand Forecast and must not be a predictor or target. Source provenance/synthetic status cannot be established from this CSV alone.",
+  "date_range": {
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "distinct_dates": 760
+  },
+  "stores": 5,
+  "products": 20,
+  "category_records": {
+    "electronics": 9120,
+    "clothing": 12160,
+    "groceries": 30400,
+    "toys": 10640,
+    "furniture": 13680
+  },
+  "missing_values": {
+    "Date": 0,
+    "Store ID": 0,
+    "Product ID": 0,
+    "Category": 0,
+    "Region": 0,
+    "Inventory Level": 0,
+    "Units Sold": 0,
+    "Units Ordered": 0,
+    "Price": 0,
+    "Discount": 0,
+    "Weather Condition": 0,
+    "Promotion": 0,
+    "Competitor Pricing": 0,
+    "Seasonality": 0,
+    "Epidemic": 0,
+    "Demand": 0
+  },
+  "exact_duplicate_records": 0,
+  "duplicate_sku_store_date_records": 0,
+  "invalid_dates": 0,
+  "invalid_sales_quantities": 0,
+  "zero_sales_records": 406,
+  "zero_sales_percent": 0.5342105263157895,
+  "sku_store_series": 100,
+  "observations_per_series": {
+    "min": 760,
+    "max": 760
+  },
+  "missing_dates_within_series_span": 0,
+  "missing_dates_within_dataset_span": 0,
+  "inconsistent_products": 20,
+  "affected_records": 76000,
+  "inconsistent_sku_store_series": 0,
+  "candidate_electronics_furniture_records": 22800,
+  "reliable_electronics_furniture_records": 22800,
+  "training_status": "not_started",
+  "blocking_reasons": [],
+  "identity_policy": "store_local (user authorized 2026-11-11)",
+  "cleaning_policy": "Preserve raw product/store IDs as composite identity; category must be constant within each pair. Cross-store conflicts remain reported. Filter complete Electronics/Furniture series.",
+  "tentative_calendar_split": {
+    "training": [
+      "2022-01-01",
+      "2023-06-16"
+    ],
+    "validation": [
+      "2023-06-17",
+      "2023-10-08"
+    ],
+    "testing": [
+      "2023-10-09",
+      "2024-01-30"
+    ],
+    "status": "Proposed only; not used for training"
+  }
+}

@@ -8,6 +8,18 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+.venv-forecast/
+.npm-cache/
+.tools/
+*-tests.log
+frontend-lint.log
+frontend-build.log
+ai-service/training.log
+ai-service/experiments/runs/
+ai-service/experiments/jobs/
+ai-service/operational-models/
+ai-service/legacy-runs/
+dataset/processed/
 venv/
 env/
 

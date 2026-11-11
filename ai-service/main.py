@@ -11,9 +11,12 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from train_model import train as train_pipeline
 from predict import forecast, load_model
+from benchmark.api import (TrainRequest, BenchmarkPredict, start_training, generate,
+                           create_router, StockPolicy)
+from replenishment import recommendation
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -28,6 +31,16 @@ app.add_middleware(
 )
 
 MODEL_PATH = BASE_DIR / "model.pkl"
+
+def legacy_model_path():
+    pointer = BASE_DIR / 'legacy-runs' / 'active.json'
+    if pointer.exists():
+        version = json.loads(pointer.read_text())['run_id']
+        path = (pointer.parent / version / 'model.pkl').resolve()
+        if path.parent.parent != pointer.parent.resolve():
+            raise ValueError('Invalid legacy model version')
+        return path
+    return MODEL_PATH
 
 # Use the API's session validation so logout and current roles apply here too.
 bearer = HTTPBearer(auto_error=False)
@@ -73,13 +86,15 @@ def load_training_data():
     with get_db() as db, db.cursor() as cur:
         cur.execute("""
             SELECT 
-                sh.product_id, sh.sale_date, sh.quantity_sold,
-                sh.promotion_flag,
+                sh.product_id, sh.sale_date, SUM(sh.quantity_sold) AS quantity_sold,
+                MAX(sh.promotion_flag) AS promotion_flag,
                 p.category, p.brand,
                 NULL::numeric AS current_stock
             FROM sales_history sh
             JOIN products p ON sh.product_id = p.id
 
+            WHERE sh.sale_date <= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')::date
+            GROUP BY sh.product_id, sh.sale_date, p.category, p.brand
             ORDER BY sh.product_id, sh.sale_date
         """)
         rows = cur.fetchall()
@@ -94,37 +109,56 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model_exists": os.path.exists(MODEL_PATH)}
+    return {"status": "ok", "model_exists": legacy_model_path().exists(),
+            "operational_models_exist": (BASE_DIR / 'operational-models' / 'active.json').exists()}
+
+
+class LegacyTrainRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
 
 
 @app.post("/train", dependencies=[Depends(require_admin)])
-def train_model():
+def train_model(req: TrainRequest | LegacyTrainRequest | None = None):
     """Train, tune, calibrate and evaluate using chronological sales dates."""
     try:
-        metrics = train_pipeline(load_training_data(), MODEL_PATH, source="database sales history")
+        if isinstance(req, TrainRequest):
+            from benchmark.persistence import persist_if_enabled
+            from fastapi.responses import JSONResponse
+            return JSONResponse(status_code=202, content=start_training(req, lambda report: persist_if_enabled(report, get_db)))
+        from datetime import datetime, timezone
+        import uuid
+        from benchmark.experiment import write_json
+        run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8]
+        target = BASE_DIR / 'legacy-runs' / run_id / 'model.pkl'
+        metrics = train_pipeline(load_training_data(), target, source="database sales history")
+        write_json(BASE_DIR / 'legacy-runs' / 'active.json', {'run_id': run_id})
         return {"status": "success", "metrics": metrics}
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
 @app.get("/metrics", dependencies=[Depends(require_user)])
 def get_metrics():
-    if not MODEL_PATH.exists():
+    if not legacy_model_path().exists():
         raise HTTPException(status_code=404, detail="Model not trained yet")
-    return load_model(MODEL_PATH)["metrics"]
+    return load_model(legacy_model_path())["metrics"]
 
 class PredictRequest(BaseModel):
-    product_id: int
+    model_config = ConfigDict(extra='forbid')
+    product_id: int = Field(gt=0, le=2147483647)
     horizon_days: int = Field(default=30, ge=1, le=90)
     promotions: dict[str, int] = Field(default_factory=dict)
+    replenishment: StockPolicy | None = None
 
 
 @app.post("/predict", dependencies=[Depends(require_user)])
-def predict(req: PredictRequest):
+def predict(req: BenchmarkPredict | PredictRequest):
     """Generate demand forecast for a given product and horizon."""
-    if not os.path.exists(MODEL_PATH):
+    if isinstance(req, BenchmarkPredict):
+        return generate(req)
+    if not legacy_model_path().exists():
         raise HTTPException(status_code=400, detail="Model not trained yet. Call /train first.")
 
-    artifact = load_model(MODEL_PATH)
+    artifact = load_model(legacy_model_path())
 
     with get_db() as db, db.cursor() as cur:
 
@@ -141,8 +175,9 @@ def predict(req: PredictRequest):
 
         # Get recent sales for lag features
         cur.execute("""
-            SELECT sale_date, quantity_sold FROM sales_history 
-            WHERE product_id = %s ORDER BY sale_date DESC LIMIT 30
+            SELECT sale_date, SUM(quantity_sold) AS quantity_sold FROM sales_history
+            WHERE product_id = %s AND sale_date <= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')::date
+            GROUP BY sale_date ORDER BY sale_date DESC LIMIT 182
         """, (req.product_id,))
         recent_sales = cur.fetchall()
 
@@ -152,9 +187,17 @@ def predict(req: PredictRequest):
         history["category"] = product["category"]
         history["brand"] = product["brand"]
     try:
-        return forecast(artifact, history, req.product_id, product["category"],
+        result = forecast(artifact, history, req.product_id, product["category"],
                         product["brand"], current_stock, req.horizon_days,
                         promotions=req.promotions)
+        result['model_version'] = str(legacy_model_path().relative_to(BASE_DIR)) if legacy_model_path().is_relative_to(BASE_DIR) else legacy_model_path().name
+        if req.replenishment:
+            # Actual operational inventory overrides any supplied stock scenario.
+            policy = req.replenishment.model_dump()
+            policy['current_stock'] = float(current_stock)
+            result['replenishment'] = recommendation(result['predictions'], **policy)
+            result['recommended_reorder'] = result['suggested_reorder'] = result['replenishment']['recommended_reorder']
+        return result
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
@@ -173,3 +216,8 @@ def get_sales_history(product_id: int):
         rows = cur.fetchall()
 
     return {"product_id": product_id, "history": rows}
+
+
+app.include_router(create_router(require_user, require_admin))
+from operational_api import create_router as create_operational_router
+app.include_router(create_operational_router(require_user, require_admin, lambda: get_db(), lambda: load_training_data()))

@@ -1,9 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-let calls = [], missing = false, failInventory = false;
+let calls = [], missing = false, failInventory = false, missingInventory = false;
 const client = { async query(sql, args) {
     calls.push({ sql, args });
     if (sql.includes('INSERT INTO inventory') && failInventory) throw new Error('simulated inventory failure');
+    if (sql.includes('UPDATE inventory') && missingInventory) return { rows: [], rowCount: 0 };
     return { rows: sql.includes('RETURNING id') ? [{ id: 12 }] : [], rowCount: missing ? 0 : 1 };
 }, release() { calls.push({ sql: 'RELEASE' }); } };
 const db = { connect: async () => client, async query(sql, args) {
@@ -46,6 +47,14 @@ test('missing product update rolls back; invalid update/delete IDs are rejected'
 test('inventory failure rolls back the product insert and releases the connection', async () => {
     failInventory = true; const res = await invoke('createProduct', product()); failInventory = false;
     assert.equal(res.code, 500); assert.ok(calls.some(c => c.sql === 'ROLLBACK')); assert.ok(!calls.some(c => c.sql === 'COMMIT')); assert.equal(calls.at(-1).sql, 'RELEASE');
+});
+test('editing a product with a missing inventory row creates its requested balance', async () => {
+    missingInventory = true;
+    const res = await invoke('updateProduct', { current_stock: '6', minimum_stock: '2' }, { id: '12' });
+    missingInventory = false;
+    assert.equal(res.code, 200);
+    assert.deepEqual(calls.find(call => call.sql.includes('INSERT INTO inventory')).args, ['12',6,2,null]);
+    assert.ok(calls.some(call => call.sql === 'COMMIT'));
 });
 test('search and combined filters apply to both data and count before pagination', async () => {
     const res = await invoke('getProducts', {}, {}, { search: '12', category: 'Electrical', minPrice: '0', maxPrice: '100', supplierFilter: 'Supply', stockFilter: 'low', page: '2', limit: '10' });

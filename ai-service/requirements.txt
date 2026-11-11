@@ -8,3 +8,5 @@ joblib==1.6.0
 pydantic==2.14.1
 psycopg[binary]==3.2.13
 python-dotenv==1.2.4
+prophet==1.5.0
+httpx==0.28.1

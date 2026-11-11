@@ -1,0 +1,1302 @@
+[
+  {
+    "product_id": "P0001",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0002",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0003",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0004",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0005",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0006",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0007",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0008",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0009",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0010",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0011",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0012",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0013",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0014",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0015",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0016",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0017",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0018",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0019",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0020",
+    "store_id": "S001",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0001",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0002",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0003",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0004",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0005",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0006",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0007",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0008",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0009",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0010",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0011",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0012",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0013",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0014",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0015",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0016",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0017",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0018",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0019",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0020",
+    "store_id": "S002",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0001",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0002",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0003",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0004",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0005",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0006",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0007",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0008",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0009",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0010",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0011",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0012",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0013",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0014",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0015",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0016",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0017",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0018",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0019",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0020",
+    "store_id": "S003",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0001",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0002",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0003",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0004",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0005",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0006",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0007",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0008",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0009",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0010",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0011",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0012",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0013",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0014",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0015",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0016",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0017",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0018",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0019",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0020",
+    "store_id": "S004",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0001",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0002",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0003",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0004",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0005",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0006",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0007",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0008",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0009",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0010",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0011",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "electronics"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0012",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0013",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0014",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0015",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "groceries"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0016",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0017",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0018",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "clothing"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0019",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "furniture"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  },
+  {
+    "product_id": "P0020",
+    "store_id": "S005",
+    "observations": 760,
+    "distinct_dates": 760,
+    "start": "2022-01-01",
+    "end": "2024-01-30",
+    "categories": [
+      "toys"
+    ],
+    "missing_dates_within_series_span": 0,
+    "missing_dates_within_dataset_span": 0
+  }
+]

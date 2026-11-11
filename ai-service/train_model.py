@@ -44,6 +44,8 @@ def conformal_radius(residuals, confidence):
 
 
 def train(data, model_path=MODEL_PATH, source='provided data', confidence=0.9):
+    if Path(model_path).exists():
+        raise ValueError('Model artifact already exists. Use a new versioned output path to preserve trained models.')
     if not 0 < confidence < 1:
         raise ValueError('confidence must be between 0 and 1')
     df = clean_sales(data)
@@ -137,7 +139,16 @@ if __name__ == '__main__':
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--csv', type=Path)
     source.add_argument('--dummy', action='store_true')
-    parser.add_argument('--model', type=Path, default=MODEL_PATH)
+    parser.add_argument('--model', type=Path, help='New output path; existing trained artifacts cannot be overwritten')
     args = parser.parse_args()
     data = dummy_data() if args.dummy else pd.read_csv(args.csv)
-    print(json.dumps(train(data, args.model, 'synthetic demo' if args.dummy else str(args.csv)), indent=2))
+    import uuid
+    run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8]
+    target = args.model or BASE_DIR / 'legacy-runs' / run_id / 'model.pkl'
+    result = train(data, target, 'synthetic demo' if args.dummy else str(args.csv))
+    if args.model is None:
+        pointer = BASE_DIR / 'legacy-runs' / 'active.json'
+        temporary = pointer.with_suffix('.tmp')
+        temporary.write_text(json.dumps({'run_id': run_id}), encoding='utf-8')
+        os.replace(temporary, pointer)
+    print(json.dumps(dict(model_path=str(target), metrics=result), indent=2))

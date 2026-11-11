@@ -13,7 +13,7 @@ exports.verifyToken = async (req, res, next) => {
     try {
         decoded = jwt.verify(token, auth.secret, { algorithms: ['HS256'], issuer: auth.options.issuer, audience: auth.options.audience });
         if (!Number.isInteger(decoded.id) || !Number.isInteger(decoded.exp) || typeof decoded.jti !== 'string' || !/^[0-9a-f-]{36}$/i.test(decoded.jti)) throw new Error('Invalid claims');
-    } catch (error) {
+    } catch {
         return res.status(401).json({ message: 'Invalid or expired token.' });
     }
     try {

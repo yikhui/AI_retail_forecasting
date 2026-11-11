@@ -134,8 +134,8 @@ export default function Dashboard() {
                 <p>Week over week</p></>}
             <p className="dashboard-meta">{number(units(sales))} units sold in the last {days} days</p>
           </section>
-          <section className="dashboard-card"><CardTitle title="Forecast Summary" link={<Link to="/forecasting">Open →</Link>}
-            note="Saved demand for today and the next 29 days. Coverage depends on saved forecast horizons, and forecasts may use the bundled demo model." />
+          <section className="dashboard-card"><CardTitle title="Operational Forecast Summary" link={<Link to="/reports">Open →</Link>}
+            note="Latest saved operational forecast run for each product, for today and the next 29 days. Model versions appear in Reports." />
             {Number(summary.forecast_products) ? <><div className="dashboard-value">{number(summary.forecast_demand)} <small>units</small></div>
               <p>Next 30 days · {number(summary.forecast_products)} products</p>
               <p className="dashboard-meta">Generated {new Date(summary.forecast_updated_at).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'medium', timeStyle: 'short' })} MYT</p></>
@@ -147,7 +147,7 @@ export default function Dashboard() {
         <TrendChart title="Forecast vs Actual" description="Units for products with saved forecasts"
           note="Days where actual sales were not recorded for every forecast product appear as gaps."
           data={data.forecastComparison} lines={[{ key: 'forecast', name: 'Forecast units', color: '#d97706', dashed: true }, { key: 'actual', name: 'Actual units', color: '#047857' }]}
-          empty="Generate forecasts to see predicted demand alongside recorded sales." />
+          empty="Generate an operational forecast on Forecasting to compare demand with recorded sales." />
         <TrendChart title="Inventory Trend" description="Total stock on hand (units)"
           note="Uses the last recorded balance for each day; unchanged balances carry forward. Today's balance is provisional."
           data={data.inventoryTrend} lines={[{ key: 'units', name: 'Inventory units', color: '#0f766e' }]}
@@ -171,6 +171,10 @@ export default function Dashboard() {
           </table></div>}
         </section>
       </div>
+      <section className="dashboard-card"><CardTitle title="Reorder Recommendations" link={<Link to="/forecasting">Open forecasting</Link>} />
+        <p>Latest saved demand and current stock. Advisory quantities update when this dashboard is refreshed.</p>
+        {!data.recommendations?.length ? <p>No current saved forecasts available.</p> : <div className="dashboard-table-wrap"><table><thead><tr><th>SKU</th><th>Product</th><th>Current stock</th><th>Recommended reorder</th></tr></thead><tbody>{data.recommendations.map(row => <tr key={row.product_id}><td>{row.sku}</td><td>{row.name}</td><td>{number(row.current_stock)}</td><td>{row.coverage_complete ? number(row.recommended_reorder) : 'Regenerate forecast for policy coverage'}</td></tr>)}</tbody></table></div>}
+      </section>
       <p className="dashboard-footnote">All dates use Malaysia time (MYT).</p>
     </div>}
   </main></Layout>;

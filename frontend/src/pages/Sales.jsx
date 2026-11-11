@@ -36,7 +36,7 @@ export default function Sales() {
     try {
       const form = new FormData(); form.append('file', file);
       const { data } = await axios.post(`${API}/${action}`, form, { headers: { Authorization: `Bearer ${token}` } });
-      setMessage(action === 'validate' ? `${data.validRows} rows passed validation. Ready to import.` : `${data.importedRows} historical sales records imported.`);
+      setMessage(action === 'validate' ? `${data.validRows} rows passed validation and stock checks. Ready to import.` : `${data.importedRows} sales records imported. ${data.deductedUnits} units deducted from inventory.`);
       if (action === 'import') {
         setFile(null); inputRef.current.value = ''; setPage(1); setLoading(true); setRefresh(v => v + 1);
       }
@@ -56,7 +56,7 @@ export default function Sales() {
       <p>UTF-8 CSV, up to 2 MB and 10,000 rows. One record per product per date.</p>
       <code>date,sku,brand,category,units_sold,promotion_flag</code>
       <p className="sales-muted">Use YYYY-MM-DD dates, existing SKUs and matching brands/categories, nonnegative whole units, and 0 or 1 for promotions. Dates must be today or earlier. Duplicate records are rejected. All rows must pass validation before import.</p>
-      <p className="sales-muted">Historical imports do not change current stock. Sales amounts use the product’s current price because the CSV has no historical price field.</p>
+      <p className="sales-muted">Importing deducts the uploaded units from current inventory. All products must have enough stock; otherwise the entire import is rejected. Duplicate product/date records are rejected to prevent repeat deductions. Sales amounts use the product’s current price.</p>
       <a href="/sales_template.csv" download>Download CSV template</a>
       <div className="sales-actions">
         <label htmlFor="sales-file">CSV file</label>

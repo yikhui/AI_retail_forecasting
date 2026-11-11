@@ -16,8 +16,9 @@ test('PostgreSQL analytics aggregate sales, deduplicate forecasts and carry stoc
         await client.query(`CREATE TEMP TABLE dashboard_snapshots (
             product_id INT, snapshot_date DATE, quantity INT, PRIMARY KEY(product_id, snapshot_date))`);
         const clock = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')::date";
-        await client.query(`INSERT INTO products(id, name, brand, category, price)
-            VALUES (1, 'Test A', 'Test', 'Test', 2), (2, 'Test B', 'Test', 'Test', 3)`);
+        await client.query(`CREATE TEMP VIEW current_forecast_results AS SELECT * FROM pg_temp.forecast_results`);
+        await client.query(`INSERT INTO products(id, sku, name, brand, category, price)
+            VALUES (1, 'TEST-A', 'Test A', 'Test', 'Test', 2), (2, 'TEST-B', 'Test B', 'Test', 'Test', 3)`);
         await client.query(`INSERT INTO inventory(id, product_id, quantity_in_stock, minimum_stock)
             VALUES (1, 1, 4, 10), (2, 2, 20, 10)`);
         await client.query(`INSERT INTO sales_history(id, product_id, sale_date, quantity_sold, total_amount)
