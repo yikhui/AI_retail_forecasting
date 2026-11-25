@@ -266,6 +266,7 @@
   height: 260px;
   width: 100%;
   min-width: 0;
+  overflow: hidden;
 }
 .dashboard-chart-hero .dashboard-plot {
   height: 320px;
@@ -397,6 +398,15 @@
   .dashboard {
     padding: 16px;
   }
+  .dashboard-actions {
+    width: 100%;
+  }
+  .dashboard-actions label {
+    flex: 1 1 160px;
+  }
+  .dashboard-actions select {
+    width: 100%;
+  }
   .dashboard-stats,
   .dashboard-side {
     grid-template-columns: minmax(0, 1fr);
@@ -406,5 +416,14 @@
   }
   .dashboard-chart-hero .dashboard-plot {
     height: 260px;
+  }
+}
+@media (max-width: 380px) {
+  .dashboard-alerts li {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dashboard-alerts li > div:last-child {
+    text-align: left;
   }
 }

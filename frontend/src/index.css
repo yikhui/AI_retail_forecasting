@@ -120,28 +120,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background: var(--color-background);
   color: var(--color-text);
+  overflow-x: clip;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
-}
-
-@media (max-width: 700px) {
-  .app-layout {
-    flex-direction: column;
-  }
-  .app-layout .app-sidebar {
-    position: static !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-  .app-sidebar nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .app-layout .app-main {
-    margin-left: 0 !important;
-  }
 }
 
 :where(button, a, input, select, textarea, summary):focus-visible {

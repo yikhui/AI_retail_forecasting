@@ -24,6 +24,25 @@ const Inventory = () => {
   const [maxPrice, setMaxPrice] = useState("");
   const [supplierFilter, setSupplierFilter] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const moreFiltersRef = useRef(null);
+
+  useEffect(() => {
+    if (!showFilters) return;
+    const handlePointerDown = (event) => {
+      if (!moreFiltersRef.current?.contains(event.target)) {
+        setShowFilters(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setShowFilters(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showFilters]);
 
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({
@@ -220,39 +239,17 @@ const Inventory = () => {
 
   return (
     <Layout>
-      <div style={{ padding: "32px", flex: 1 }}>
+      <div className="inventory-page">
         {/* Header */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            marginBottom: "24px",
-          }}
-        >
+        <div className="inventory-header">
           <div>
-            <h1
-              style={{
-                margin: 0,
-                fontSize: "1.75rem",
-                fontWeight: 800,
-                color: "var(--color-text)",
-              }}
-            >
-              Inventory Management
-            </h1>
-            <p
-              style={{
-                margin: "4px 0 0",
-                color: "var(--color-text-muted)",
-                fontSize: "0.875rem",
-              }}
-            >
+            <h1 className="inventory-title">Inventory Management</h1>
+            <p className="inventory-subtitle">
               Manage and track your enterprise stock levels across all
               locations.
             </p>
           </div>
-          <div style={{ display: "flex", gap: "10px" }}>
+          <div className="inventory-header-actions">
             <input
               ref={importInput}
               type="file"
@@ -284,20 +281,9 @@ const Inventory = () => {
               Import products
             </button>
             <button
+              type="button"
+              className="inventory-export-button"
               onClick={handleExport}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "9px 16px",
-                border: "1px solid var(--color-border)",
-                borderRadius: "8px",
-                background: "var(--color-surface)",
-                color: "var(--color-text-muted)",
-                fontSize: "0.85rem",
-                fontWeight: 500,
-                cursor: "pointer",
-              }}
             >
               <svg
                 width="14"
@@ -316,23 +302,11 @@ const Inventory = () => {
               Export
             </button>
             <button
+              type="button"
+              className="inventory-add-button"
               onClick={() => {
                 setEditingProduct(null);
                 setIsModalOpen(true);
-              }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "9px 18px",
-                border: "none",
-                borderRadius: "8px",
-                background: "var(--color-primary-solid)",
-                color: "white",
-                fontSize: "0.85rem",
-                fontWeight: 600,
-                cursor: "pointer",
-                boxShadow: "0 4px 12px rgba(15,118,110,0.3)",
               }}
             >
               + Add Product
@@ -342,33 +316,10 @@ const Inventory = () => {
 
         <StockTransaction onComplete={fetchProducts} />
         {/* Table Card */}
-        <div
-          style={{
-            background: "var(--color-surface)",
-            borderRadius: "12px",
-            border: "1px solid var(--color-border)",
-            overflow: "hidden",
-          }}
-        >
+        <div className="inventory-table-card">
           {/* Filter Bar */}
-          <div
-            style={{
-              padding: "16px 20px",
-              borderBottom: "1px solid var(--color-border-subtle)",
-              display: "flex",
-              gap: "10px",
-              alignItems: "center",
-              flexWrap: "wrap",
-            }}
-          >
-            <div
-              style={{
-                position: "relative",
-                flex: 1,
-                minWidth: "180px",
-                maxWidth: "280px",
-              }}
-            >
+          <div className="inventory-filter-bar">
+            <div className="inventory-search-wrap">
               <svg
                 style={{
                   position: "absolute",
@@ -376,6 +327,7 @@ const Inventory = () => {
                   top: "50%",
                   transform: "translateY(-50%)",
                   color: "var(--color-text-subtle)",
+                  pointerEvents: "none",
                 }}
                 width="14"
                 height="14"
@@ -391,48 +343,21 @@ const Inventory = () => {
                 />
               </svg>
               <input
+                className="inventory-search-input"
                 placeholder="Search name, SKU or brand..."
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                style={{
-                  width: "100%",
-                  padding: "8px 10px 8px 32px",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "8px",
-                  fontSize: "0.85rem",
-                  outline: "none",
-                  boxSizing: "border-box",
-                  background: "var(--color-surface-input)",
-                  color: "var(--color-text)",
-                }}
-                onFocus={(e) =>
-                  (e.target.style.borderColor = "var(--color-primary)")
-                }
-                onBlur={(e) =>
-                  (e.target.style.borderColor = "var(--color-border)")
-                }
               />
             </div>
             <select
+              className="inventory-select"
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value);
                 setPage(1);
-              }}
-              style={{
-                padding: "8px 28px 8px 12px",
-                border: "1px solid var(--color-border)",
-                borderRadius: "8px",
-                fontSize: "0.85rem",
-                outline: "none",
-                background: "var(--color-surface-input)",
-                color: "var(--color-text)",
-                cursor: "pointer",
-                appearance: "none",
-                WebkitAppearance: "none",
               }}
             >
               <option value="">All Categories</option>
@@ -441,22 +366,11 @@ const Inventory = () => {
               <option value="Accessories">Accessories</option>
             </select>
             <select
+              className="inventory-select"
               value={stockFilter}
               onChange={(e) => {
                 setStockFilter(e.target.value);
                 setPage(1);
-              }}
-              style={{
-                padding: "8px 28px 8px 12px",
-                border: "1px solid var(--color-border)",
-                borderRadius: "8px",
-                fontSize: "0.85rem",
-                outline: "none",
-                background: "var(--color-surface-input)",
-                color: "var(--color-text)",
-                cursor: "pointer",
-                appearance: "none",
-                WebkitAppearance: "none",
               }}
             >
               <option value="">Stock Status</option>
@@ -464,26 +378,12 @@ const Inventory = () => {
               <option value="low">Low Stock</option>
               <option value="out">Out of Stock</option>
             </select>
-            <div style={{ marginLeft: "auto", position: "relative" }}>
+            <div className="inventory-more-filters" ref={moreFiltersRef}>
               <button
+                type="button"
+                className={`inventory-more-filters-btn${hasMoreFiltersActive ? " is-active" : ""}`}
                 onClick={() => setShowFilters(!showFilters)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  padding: "8px 14px",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "8px",
-                  background: hasMoreFiltersActive
-                    ? "var(--color-primary-soft)"
-                    : "var(--color-surface)",
-                  color: hasMoreFiltersActive
-                    ? "var(--color-primary-text)"
-                    : "var(--color-text-muted)",
-                  fontSize: "0.82rem",
-                  fontWeight: 500,
-                  cursor: "pointer",
-                }}
+                aria-expanded={showFilters}
               >
                 <svg
                   width="13"
@@ -504,20 +404,7 @@ const Inventory = () => {
 
               {/* More Filters Dropdown */}
               {showFilters && (
-                <div
-                  style={{
-                    position: "absolute",
-                    right: 0,
-                    top: "calc(100% + 8px)",
-                    background: "var(--color-surface)",
-                    border: "1px solid var(--color-border)",
-                    borderRadius: "12px",
-                    boxShadow: "0 12px 32px var(--color-shadow)",
-                    padding: "20px",
-                    width: "280px",
-                    zIndex: 30,
-                  }}
-                >
+                <div className="inventory-more-filters-popover">
                   <div style={{ marginBottom: "16px" }}>
                     <label
                       style={{
@@ -691,15 +578,7 @@ const Inventory = () => {
 
           {/* Pagination */}
           {!loading && (
-            <div
-              style={{
-                padding: "14px 20px",
-                borderTop: "1px solid var(--color-border-subtle)",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
+            <div className="inventory-pagination">
               <span
                 style={{
                   fontSize: "0.82rem",

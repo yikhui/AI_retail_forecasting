@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigate, Navigate } from "react-router-dom";
 import ThemeToggle from "../components/ThemeToggle";
+import "./Login.css";
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -29,22 +30,9 @@ const Login = () => {
   if (user) return <Navigate to="/dashboard" replace />;
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-        position: "relative",
-        overflow: "hidden",
-        background: "var(--color-login-bg)",
-      }}
-    >
+    <div className="login-page">
       {/* Theme Toggle */}
-      <div
-        style={{ position: "fixed", top: "20px", right: "20px", zIndex: 20 }}
-      >
+      <div className="login-theme-toggle">
         <ThemeToggle compact />
       </div>
 
@@ -76,16 +64,8 @@ const Login = () => {
         }}
       />
 
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "420px",
-          position: "relative",
-          zIndex: 1,
-          animation: "fadeSlideUp 0.4s ease-out",
-        }}
-      >
-        <style>{`@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } } @keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <div className="login-container">
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
 
         {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
@@ -116,16 +96,7 @@ const Login = () => {
               />
             </svg>
           </div>
-          <h1
-            style={{
-              fontSize: "1.75rem",
-              fontWeight: 800,
-              color: "var(--color-text)",
-              margin: "0 0 6px",
-            }}
-          >
-            AI Retail Forecasting
-          </h1>
+          <h1 className="login-title">AI Retail Forecasting</h1>
           <p
             style={{
               color: "var(--color-text-muted)",
@@ -138,18 +109,7 @@ const Login = () => {
         </div>
 
         {/* Card */}
-        <div
-          style={{
-            background: "var(--color-login-card-bg)",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
-            borderRadius: "24px",
-            padding: "36px",
-            border: "1px solid var(--color-login-card-border)",
-            boxShadow:
-              "0 20px 60px var(--color-shadow), 0 4px 20px rgba(0,0,0,0.06)",
-          }}
-        >
+        <div className="login-card">
           <form onSubmit={handleSubmit}>
             {/* Username */}
             <div style={{ marginBottom: "20px" }}>

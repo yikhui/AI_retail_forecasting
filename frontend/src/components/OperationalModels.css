@@ -245,7 +245,7 @@
   padding-top: 24px;
   font-size: 0.875rem;
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .model-training {
     padding: 20px;
   }

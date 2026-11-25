@@ -5,7 +5,7 @@
 }
 .forecast-heading h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
   font-weight: 800;
 }
 .forecast-heading p,
@@ -269,11 +269,23 @@
   .forecast-summary {
     grid-template-columns: minmax(0, 1fr);
   }
+  .forecast-controls {
+    gap: 10px;
+  }
+  .forecast-controls select {
+    margin-bottom: 6px;
+  }
   .forecast-summary > div {
     padding: 12px 0;
   }
   .forecast-chart {
     height: 280px;
+  }
+}
+@media (max-width: 520px) {
+  .forecast-reload,
+  .forecast-submit button {
+    width: 100%;
   }
 }
 .reorder-panel {
@@ -507,5 +519,10 @@
   }
   .reorder-table tbody tr {
     padding: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .reorder-table tbody tr {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -5,7 +5,7 @@
 }
 .reports-page h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
   font-weight: 800;
 }
 .reports-page h2 {
@@ -151,5 +151,11 @@
   }
   .reports-filters label {
     flex-basis: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .reports-primary,
+  .reports-result-heading > button {
+    width: 100%;
   }
 }

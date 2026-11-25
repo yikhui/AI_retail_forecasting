@@ -1,7 +1,7 @@
 import { useTheme } from '../context/ThemeContext';
 import './ThemeToggle.css';
 
-export default function ThemeToggle({ compact = false, className = '' }) {
+export default function ThemeToggle({ compact = false, iconOnly = false, className = '' }) {
   const { isDark, toggleTheme } = useTheme();
 
   return (
@@ -12,7 +12,7 @@ export default function ThemeToggle({ compact = false, className = '' }) {
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={toggleTheme}
-      className={`theme-toggle${compact ? ' theme-toggle-compact' : ''}${className ? ` ${className}` : ''}`}
+      className={`theme-toggle${compact ? ' theme-toggle-compact' : ''}${iconOnly ? ' theme-toggle-icon-only' : ''}${className ? ` ${className}` : ''}`}
     >
       <span className="theme-toggle-label">
         <span className="theme-toggle-icon" aria-hidden="true">
@@ -34,11 +34,15 @@ export default function ThemeToggle({ compact = false, className = '' }) {
             </svg>
           )}
         </span>
-        {!compact && <span>{isDark ? 'Dark Mode' : 'Light Mode'}</span>}
+        {!compact && !iconOnly && (
+          <span className="theme-toggle-text">{isDark ? 'Dark Mode' : 'Light Mode'}</span>
+        )}
       </span>
-      <span className={`theme-toggle-track${isDark ? ' is-dark' : ''}`} aria-hidden="true">
-        <span className="theme-toggle-thumb" />
-      </span>
+      {!iconOnly && (
+        <span className={`theme-toggle-track${isDark ? ' is-dark' : ''}`} aria-hidden="true">
+          <span className="theme-toggle-thumb" />
+        </span>
+      )}
     </button>
   );
 }

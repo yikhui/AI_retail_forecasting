@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DOT_COLORS = {
   ok: "#22c55e",
@@ -54,11 +54,60 @@ const ProductAvatar = ({ name, imageUrl }) => {
 };
 
 const ActionMenu = ({ product, onEdit, onDelete, isAdmin }) => {
-  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState(null);
+  const buttonRef = useRef(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!position) return;
+    const dismiss = () => setPosition(null);
+    const handlePointerDown = (event) => {
+      if (
+        !menuRef.current?.contains(event.target) &&
+        !buttonRef.current?.contains(event.target)
+      ) {
+        dismiss();
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") dismiss();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", dismiss, true);
+    window.addEventListener("resize", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", dismiss, true);
+      window.removeEventListener("resize", dismiss);
+    };
+  }, [position]);
+
+  const toggleMenu = () => {
+    if (position) {
+      setPosition(null);
+      return;
+    }
+    const rect = buttonRef.current.getBoundingClientRect();
+    const right = Math.max(12, window.innerWidth - rect.right);
+    const openUpward = rect.bottom + 120 > window.innerHeight;
+    setPosition(
+      openUpward
+        ? { bottom: window.innerHeight - rect.top + 4, right }
+        : { top: rect.bottom + 4, right },
+    );
+  };
+
   return (
-    <div style={{ position: "relative" }}>
+    <div style={{ position: "relative", display: "inline-block" }}>
       <button
-        onClick={() => setOpen((v) => !v)}
+        ref={buttonRef}
+        type="button"
+        aria-label={`Actions for ${product.product_name}`}
+        aria-haspopup="menu"
+        aria-expanded={Boolean(position)}
+        onClick={toggleMenu}
         style={{
           background: "none",
           border: "none",
@@ -81,25 +130,28 @@ const ActionMenu = ({ product, onEdit, onDelete, isAdmin }) => {
       >
         ⋮
       </button>
-      {open && (
+      {position && (
         <div
+          ref={menuRef}
+          role="menu"
           style={{
-            position: "absolute",
-            right: 0,
-            top: "100%",
+            position: "fixed",
+            ...position,
             background: "var(--color-surface)",
             border: "1px solid var(--color-border)",
             borderRadius: "8px",
             boxShadow: "0 8px 24px var(--color-shadow)",
-            zIndex: 50,
-            minWidth: "130px",
+            zIndex: 60,
+            minWidth: "145px",
+            maxWidth: "calc(100vw - 24px)",
             padding: "4px",
           }}
-          onMouseLeave={() => setOpen(false)}
         >
           <button
+            type="button"
+            role="menuitem"
             onClick={() => {
-              setOpen(false);
+              setPosition(null);
               onEdit(product);
             }}
             style={{
@@ -139,8 +191,10 @@ const ActionMenu = ({ product, onEdit, onDelete, isAdmin }) => {
           </button>
           {isAdmin && (
             <button
+              type="button"
+              role="menuitem"
               onClick={() => {
-                setOpen(false);
+                setPosition(null);
                 onDelete(product.id);
               }}
               style={{
@@ -364,7 +418,7 @@ const ProductTable = ({ products, onEdit, onDelete, isAdmin }) => {
                   {product.category}
                 </td>
                 {/* Stock Level */}
-                <td style={{ padding: "14px 16px" }}>
+                <td style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>
                   <div
                     style={{
                       display: "flex",
@@ -409,6 +463,7 @@ const ProductTable = ({ products, onEdit, onDelete, isAdmin }) => {
                     fontWeight: 600,
                     fontSize: "0.875rem",
                     color: "var(--color-text)",
+                    whiteSpace: "nowrap",
                   }}
                 >
                   RM {Number(product.unit_price).toFixed(2)}

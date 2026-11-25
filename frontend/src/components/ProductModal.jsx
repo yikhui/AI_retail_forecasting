@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./ProductModal.css";
 
 const CATEGORIES = ["Electrical", "Furniture", "Accessories"];
 
@@ -75,56 +76,14 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
   if (!isOpen) return null;
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 100,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px",
-      }}
-    >
+    <div className="product-modal-overlay">
       {/* Backdrop */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "var(--color-backdrop)",
-          backdropFilter: "blur(4px)",
-        }}
-        onClick={onClose}
-      />
+      <div className="product-modal-backdrop" onClick={onClose} />
 
       {/* Modal Panel */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 10,
-          background: "var(--color-surface)",
-          borderRadius: "20px",
-          border: "1px solid var(--color-border)",
-          width: "100%",
-          maxWidth: "640px",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 25px 80px var(--color-shadow-strong)",
-          animation: "modalIn 0.2s ease-out",
-        }}
-      >
-        <style>{`@keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }`}</style>
-
+      <div className="product-modal-panel" role="dialog" aria-modal="true">
         {/* Modal Header */}
-        <div
-          style={{
-            padding: "24px 28px 20px",
-            borderBottom: "1px solid var(--color-border-subtle)",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
+        <div className="product-modal-header">
           <div>
             <h2
               style={{
@@ -170,15 +129,8 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
 
         {/* Form */}
         <form onSubmit={handleSubmit}>
-          <div
-            style={{
-              padding: "24px 28px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "20px",
-            }}
-          >
-            <div style={{ gridColumn: "1 / -1" }}>
+          <div className="product-modal-grid">
+            <div className="product-modal-full">
               <Field label="Product Name" required>
                 <input
                   name="product_name"
@@ -312,14 +264,7 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
               />
             </Field>
             {/* Row 4 */}
-            <div
-              style={{
-                gridColumn: "1 / -1",
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "20px",
-              }}
-            >
+            <div className="product-modal-subgrid">
               <Field label="Supplier">
                 <input
                   name="supplier"
@@ -393,15 +338,7 @@ const ProductModal = ({ isOpen, onClose, onSave, product }) => {
           </div>
 
           {/* Footer */}
-          <div
-            style={{
-              padding: "16px 28px 24px",
-              display: "flex",
-              gap: "12px",
-              justifyContent: "flex-end",
-              borderTop: "1px solid var(--color-border-subtle)",
-            }}
-          >
+          <div className="product-modal-footer">
             <button
               type="button"
               onClick={onClose}

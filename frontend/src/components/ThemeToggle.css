@@ -32,6 +32,15 @@
   box-shadow: 0 4px 14px var(--color-shadow);
 }
 
+.theme-toggle-icon-only {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--color-surface-subtle);
+}
+
 .theme-toggle-label {
   display: inline-flex;
   align-items: center;

@@ -5,7 +5,7 @@
 }
 .sales-page h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
   font-weight: 800;
 }
 .sales-page h2 {
@@ -248,5 +248,21 @@
   }
   .sales-card {
     padding: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .sales-card[aria-labelledby="records-title"] > .sales-actions:first-of-type label {
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1 1 100%;
+  }
+  .sales-card[aria-labelledby="records-title"] > .sales-actions:first-of-type input,
+  .sales-card[aria-labelledby="records-title"] > .sales-actions:first-of-type button {
+    width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  .sales-card[aria-labelledby="import-title"] > .sales-actions {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,9 +1,12 @@
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import axios from "axios";
 import { canAccess } from "../utils/permissions";
 import ThemeToggle from "./ThemeToggle";
+import "./Layout.css";
+
+const SIDEBAR_STORAGE_KEY = "retailai.sidebarCollapsed";
 
 const nav = [
   {
@@ -142,12 +145,85 @@ const nav = [
   },
 ];
 
+const readInitialCollapsed = () => {
+  try {
+    const stored = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (stored === "true") return true;
+    if (stored === "false") return false;
+    return (
+      typeof window !== "undefined" &&
+      window.innerWidth > 768 &&
+      window.innerWidth <= 1024
+    );
+  } catch {
+    return false;
+  }
+};
+
+const LogoMark = () => (
+  <div className="app-logo-mark" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="white"
+      strokeWidth="2.5"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M13 10V3L4 14h7v7l9-11h-7z"
+      />
+    </svg>
+  </div>
+);
+
 const Layout = ({ children }) => {
   const { user, setUser, token, logout } = useContext(AuthContext);
   const location = useLocation();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
+  const [collapsed, setCollapsed] = useState(readInitialCollapsed);
+  const [mobileOpenPath, setMobileOpenPath] = useState(null);
+  const mobileOpen = mobileOpenPath === location.pathname;
+  const openMobileMenu = () => setMobileOpenPath(location.pathname);
+  const closeMobileMenu = () => setMobileOpenPath(null);
+
+  const toggleCollapse = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage write failures (e.g. private browsing)
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setMobileOpenPath(null);
+    };
+    const handleResize = () => {
+      if (window.innerWidth > 768) setMobileOpenPath(null);
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [mobileOpen]);
 
   const handleLogout = async () => {
     const result = await logout();
@@ -189,217 +265,187 @@ const Layout = ({ children }) => {
 
   return (
     <div
-      className="app-layout"
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        background: "var(--color-background)",
-        color: "var(--color-text)",
-        fontFamily: "Inter, sans-serif",
-      }}
+      className={`app-layout${collapsed ? " is-collapsed" : ""}${mobileOpen ? " is-mobile-open" : ""}`}
     >
+      {/* ── Mobile Header Bar ── */}
+      <header className="app-mobile-header">
+        <div className="app-mobile-header-left">
+          <button
+            type="button"
+            className="app-mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
+            aria-controls="app-sidebar"
+            onClick={openMobileMenu}
+          >
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </button>
+          <Link to="/dashboard" className="app-mobile-brand">
+            <LogoMark />
+            <span className="app-brand-name">RetailAI</span>
+          </Link>
+        </div>
+        <div className="app-mobile-actions">
+          <ThemeToggle iconOnly />
+        </div>
+      </header>
+
+      {/* ── Mobile Backdrop ── */}
+      {mobileOpen && (
+        <div
+          className="app-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={closeMobileMenu}
+        />
+      )}
+
       {/* ── Sidebar ── */}
       <aside
+        id="app-sidebar"
         className="app-sidebar"
-        style={{
-          width: "210px",
-          minWidth: "210px",
-          background: "var(--color-surface)",
-          borderRight: "1px solid var(--color-border)",
-          display: "flex",
-          flexDirection: "column",
-          position: "fixed",
-          top: 0,
-          bottom: 0,
-          left: 0,
-          zIndex: 30,
-          overflowY: "auto",
-        }}
+        aria-label="Primary navigation"
       >
-        {/* Logo */}
-        <div
-          style={{
-            padding: "24px 20px 20px",
-            borderBottom: "1px solid var(--color-border-subtle)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <div
-              style={{
-                width: "36px",
-                height: "36px",
-                borderRadius: "10px",
-                background: "linear-gradient(135deg, #0f766e, #134e4a)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
+        {/* Logo + Fold/Close Toggle */}
+        <div className="app-sidebar-header">
+          <Link
+            to="/dashboard"
+            className="app-brand"
+            title="RetailAI"
+            onClick={closeMobileMenu}
+          >
+            <LogoMark />
+            <span className="app-brand-name app-sidebar-label">RetailAI</span>
+          </Link>
+          <button
+            type="button"
+            className="app-sidebar-toggle"
+            onClick={toggleCollapse}
+            aria-label={
+              collapsed
+                ? "Expand navigation sidebar"
+                : "Collapse navigation sidebar"
+            }
+            aria-expanded={!collapsed}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
             >
-              <svg
-                width="18"
-                height="18"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="white"
-                strokeWidth="2.5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13 10V3L4 14h7v7l9-11h-7z"
-                />
-              </svg>
-            </div>
-            <div>
-              <div
-                style={{
-                  fontWeight: 800,
-                  fontSize: "0.95rem",
-                  color: "var(--color-text)",
-                  lineHeight: 1.2,
-                }}
-              >
-                RetailAI
-              </div>
-            </div>
-          </div>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="app-sidebar-close"
+            onClick={closeMobileMenu}
+            aria-label="Close navigation menu"
+          >
+            <svg
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
         </div>
 
         {/* Nav Links */}
-        <nav style={{ flex: 1, padding: "16px 12px" }}>
+        <nav className="app-sidebar-nav">
           {nav
             .filter((item) => canAccess(user?.role, item.to))
             .map((item) => {
               const isActive = location.pathname === item.to;
               return (
-                <div key={item.label} style={{ marginBottom: "2px" }}>
-                  <Link
-                    to={item.to}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                      padding: "9px 12px",
-                      borderRadius: "8px",
-                      textDecoration: "none",
-                      fontWeight: isActive ? 600 : 500,
-                      fontSize: "0.875rem",
-                      transition: "all 0.15s",
-                      background: isActive
-                        ? "var(--color-primary-soft)"
-                        : "transparent",
-                      color: isActive
-                        ? "var(--color-primary-text)"
-                        : "var(--color-text-muted)",
-                    }}
-                  >
-                    <span
-                      style={{
-                        color: isActive
-                          ? "var(--color-primary)"
-                          : "var(--color-text-subtle)",
-                        display: "flex",
-                      }}
-                    >
-                      {item.icon}
-                    </span>
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className={`app-nav-link${isActive ? " is-active" : ""}`}
+                  aria-current={isActive ? "page" : undefined}
+                  title={collapsed ? item.label : undefined}
+                  aria-label={collapsed ? item.label : undefined}
+                  onClick={closeMobileMenu}
+                >
+                  <span className="app-nav-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span className="app-nav-label app-sidebar-label">
                     {item.label}
-                  </Link>
-                </div>
+                  </span>
+                </Link>
               );
             })}
         </nav>
 
         {/* Appearance */}
-        <div
-          style={{
-            padding: "12px 16px",
-            borderTop: "1px solid var(--color-border-subtle)",
-          }}
-        >
-          <ThemeToggle />
+        <div className="app-sidebar-section app-sidebar-theme">
+          <ThemeToggle className="app-sidebar-theme-toggle" />
         </div>
 
         {/* User + Logout */}
-        <div
-          style={{
-            padding: "16px",
-            borderTop: "1px solid var(--color-border-subtle)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              marginBottom: "10px",
-            }}
-          >
-            <div
+        <div className="app-sidebar-section app-sidebar-user">
+          <div className="app-user-row">
+            <button
+              type="button"
+              className="app-avatar-btn"
               onClick={handleAvatarClick}
-              style={{
-                position: "relative",
-                cursor: "pointer",
-                opacity: uploading ? 0.5 : 1,
-              }}
-              title="Click to change profile picture"
+              disabled={uploading}
+              title={
+                collapsed
+                  ? `${user?.username || "User"} (${user?.role || ""}) — Click to change profile picture`
+                  : "Click to change profile picture"
+              }
+              aria-label="Change profile picture"
             >
               {user?.image_url ? (
                 <img
                   src={user.image_url}
-                  alt="User"
-                  style={{
-                    width: "36px",
-                    height: "36px",
-                    borderRadius: "50%",
-                    objectFit: "cover",
-                    flexShrink: 0,
-                    border: "1px solid var(--color-border)",
-                  }}
+                  alt={user?.username || "User"}
+                  className="app-avatar-img"
                 />
               ) : (
-                <div
-                  style={{
-                    width: "36px",
-                    height: "36px",
-                    borderRadius: "50%",
-                    background: "linear-gradient(135deg, #0f766e, #115e59)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "white",
-                    fontWeight: 700,
-                    fontSize: "0.9rem",
-                    flexShrink: 0,
-                  }}
-                >
+                <div className="app-avatar-fallback">
                   {(user?.username || "U")[0].toUpperCase()}
                 </div>
               )}
               {uploading && (
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "16px",
-                      height: "16px",
-                      border: "2px solid rgba(255,255,255,0.5)",
-                      borderTopColor: "white",
-                      borderRadius: "50%",
-                      animation: "spin 1s linear infinite",
-                    }}
-                  ></div>
+                <div className="app-avatar-spinner-wrap">
+                  <div className="app-avatar-spinner" />
                 </div>
               )}
-            </div>
+            </button>
             <input
               type="file"
               ref={fileInputRef}
@@ -407,63 +453,26 @@ const Layout = ({ children }) => {
               accept="image/*"
               onChange={handleFileChange}
             />
-            <div style={{ overflow: "hidden" }}>
-              <div
-                style={{
-                  fontWeight: 600,
-                  fontSize: "0.825rem",
-                  color: "var(--color-text)",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
-              >
-                {user?.username || "User"}
-              </div>
-              <div
-                style={{
-                  fontSize: "0.72rem",
-                  color: "var(--color-text-subtle)",
-                }}
-              >
-                {user?.role}
-              </div>
+            <div className="app-user-info app-sidebar-label">
+              <div className="app-user-name">{user?.username || "User"}</div>
+              <div className="app-user-role">{user?.role}</div>
             </div>
           </div>
           <button
+            type="button"
+            className="app-logout-btn"
             onClick={handleLogout}
-            style={{
-              width: "100%",
-              padding: "7px 12px",
-              borderRadius: "8px",
-              border: "1px solid var(--color-border)",
-              background: "var(--color-surface)",
-              color: "var(--color-text-muted)",
-              fontSize: "0.8rem",
-              fontWeight: 500,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "6px",
-              transition: "all 0.15s",
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.background = "var(--color-primary-tint)";
-              e.currentTarget.style.color = "var(--color-primary)";
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.background = "var(--color-surface)";
-              e.currentTarget.style.color = "var(--color-text-muted)";
-            }}
+            title={collapsed ? "Sign Out" : undefined}
+            aria-label="Sign Out"
           >
             <svg
-              width="14"
-              height="14"
+              width="15"
+              height="15"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth="2"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -471,25 +480,13 @@ const Layout = ({ children }) => {
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
               />
             </svg>
-            Sign Out
+            <span className="app-sidebar-label">Sign Out</span>
           </button>
         </div>
       </aside>
 
       {/* ── Main Content ── */}
-      <div
-        className="app-main"
-        style={{
-          flex: 1,
-          minWidth: 0,
-          marginLeft: "210px",
-          minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        {children}
-      </div>
+      <div className="app-main">{children}</div>
     </div>
   );
 };

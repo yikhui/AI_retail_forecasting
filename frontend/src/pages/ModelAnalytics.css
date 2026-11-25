@@ -97,7 +97,7 @@
 }
 .analytics-model-options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
 .analytics-model-option {
@@ -218,7 +218,12 @@
 .analytics-methodology-content > :last-child {
   margin-bottom: 0;
 }
-.analytics-dataset-facts,
+.analytics-dataset-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+  margin: 0;
+}
 .analytics-dataset-splits {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -301,7 +306,9 @@
 .analytics-chart {
   position: relative;
   height: 290px;
+  width: 100%;
   min-width: 0;
+  overflow: hidden;
 }
 .analytics-table {
   overflow-x: auto;
@@ -381,5 +388,8 @@
   .analytics-dataset-splits {
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+  .analytics-heading > button {
+    width: 100%;
   }
 }
