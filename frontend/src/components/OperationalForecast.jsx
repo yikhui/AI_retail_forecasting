@@ -22,7 +22,7 @@ const errorText = (err) =>
       "Request failed. Check the services and retry.";
 
 export default function OperationalForecast() {
-  const { token } = useContext(AuthContext);
+  const { token, user } = useContext(AuthContext);
   const headers = useMemo(
     () => ({ Authorization: `Bearer ${token}` }),
     [token],
@@ -158,22 +158,21 @@ export default function OperationalForecast() {
     <>
       <section className="forecast-panel">
         <h2>Live product demand</h2>
-        {/* <p>
-          Uses the latest sales history and current inventory. Saved
-          forecasts appear on Dashboard and Reports. Reorder quantities are
-          advisory.
-        </p> */}
         {models && !models.active && (
           <p>
             An Admin must train the operational models in{" "}
-            <Link to="/model-analytics">AI Model Analytics</Link> first.
+            {user?.role === "Admin" ? (
+              <Link to="/model-analytics">AI Model Analytics</Link>
+            ) : (
+              "AI Model Analytics"
+            )}{" "}
+            first.
           </p>
         )}
         {models?.active && (
           <p>
             Active version: {models.active.run_id}. Best Model:{" "}
-            {names[models.active.best_model]}. 
-            {/* Demand is predicted from today in Malaysia time. */}
+            {names[models.active.best_model]}.
           </p>
         )}
         <form

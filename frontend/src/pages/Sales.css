@@ -16,7 +16,7 @@
   color: var(--color-text-muted);
 }
 .sales-card {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 24px;
@@ -47,8 +47,10 @@
 }
 .sales-actions input {
   padding: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
+  background: var(--color-surface-input);
+  color: var(--color-text);
   max-width: 100%;
 }
 .sales-actions input[type="number"] {
@@ -56,37 +58,37 @@
 }
 .sales-actions button {
   padding: 9px 16px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  background: white;
-  color: #334155;
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
 }
 .sales-actions .sales-primary {
-  background: var(--color-primary);
+  background: var(--color-primary-solid);
   color: white;
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-solid);
 }
 .sales-actions button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .sales-error {
-  color: #991b1b;
-  background: #fee2e2;
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg);
   padding: 12px;
   border-radius: 6px;
 }
 .sales-success {
-  color: #166534;
-  background: #dcfce7;
+  color: var(--color-success-text);
+  background: var(--color-success-bg);
   padding: 12px;
   border-radius: 6px;
 }
 .sales-errors {
   max-height: 220px;
   overflow-y: auto;
-  color: #991b1b;
+  color: var(--color-danger-text);
 }
 .sales-table-wrap {
   overflow-x: auto;
@@ -113,7 +115,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px 24px;
   padding: 28px;
-  border-color: #d5e3e1;
+  border-color: var(--color-border);
 }
 .sales-card[aria-labelledby="import-title"] > h2 {
   margin: 0;
@@ -134,10 +136,10 @@
 }
 .sales-card[aria-labelledby="import-title"] > code {
   padding: 16px 18px;
-  background: #f0f7f6;
-  border: 1px solid #dcebe8;
+  background: var(--color-primary-tint);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  color: #115e59;
+  color: var(--color-primary-text);
   font-size: 0.85rem;
   line-height: 1.6;
 }
@@ -178,8 +180,8 @@
   padding: 5px;
   font-size: 0.8125rem;
   color: var(--color-text-muted);
-  background: #fafcfc;
-  border-color: #cddbd9;
+  background: var(--color-surface-input-muted);
+  border-color: var(--color-border-strong);
   border-radius: 8px;
 }
 .sales-card[aria-labelledby="import-title"] input::file-selector-button {
@@ -187,15 +189,16 @@
   margin-right: 12px;
   border: 0;
   border-radius: 5px;
-  background: #e6efed;
-  color: #244b46;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 .sales-card[aria-labelledby="import-title"]
   input:not(:disabled)::file-selector-button:hover {
-  background: #d6e6e2;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
 }
 .sales-card[aria-labelledby="import-title"] .sales-actions button {
   min-height: 44px;
@@ -205,14 +208,14 @@
 .sales-card[aria-labelledby="import-title"]
   .sales-actions
   button:not(:disabled):hover {
-  background: #f0f7f6;
-  border-color: #83aaa4;
+  background: var(--color-surface-hover);
+  border-color: var(--color-primary);
 }
 .sales-card[aria-labelledby="import-title"]
   .sales-actions
   .sales-primary:not(:disabled):hover {
-  background: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
+  background: var(--color-primary-solid-hover);
+  border-color: var(--color-primary-solid-hover);
 }
 @media (max-width: 1000px) {
   .sales-card[aria-labelledby="import-title"] > .sales-actions {

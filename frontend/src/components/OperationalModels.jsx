@@ -91,8 +91,8 @@ export default function OperationalModels() {
     }
   }
   const report = state?.candidate || state?.active;
-  const hasCandidate = state?.candidate &&
-    state.candidate.run_id !== state.active?.run_id;
+  const hasCandidate =
+    state?.candidate && state.candidate.run_id !== state.active?.run_id;
   return (
     <section
       className="model-training"
@@ -102,40 +102,82 @@ export default function OperationalModels() {
         <h2 id="operational-models-title">Modal Training</h2>
         <span className="model-training-badge" data-active={!!state?.active}>
           <span aria-hidden="true" />
-          {!state ? "Awaiting model data" : state.active ? "Active version available" : "Not trained yet"}
+          {!state
+            ? "Awaiting model data"
+            : state.active
+              ? "Active version available"
+              : "Not trained yet"}
         </span>
       </header>
       <div className="model-training-workspace">
         <div className="model-training-setup">
           <p>Train forecasting models on your latest daily product sales.</p>
-          <ul className="model-training-models" aria-label="Models included in each run">
+          <ul
+            className="model-training-models"
+            aria-label="Models included in each run"
+          >
             {Object.entries(names).map(([key, name]) => (
               <li key={key}>{name}</li>
             ))}
           </ul>
           {user?.role === "Admin" ? (
-            <button className="model-training-start" disabled={busy || !!jobId} onClick={() => action()}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <button
+              className="model-training-start"
+              disabled={busy || !!jobId}
+              onClick={() => action()}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="m9 5 10 7-10 7V5Z" />
               </svg>
-              {jobId ? "Training in progress…" : busy ? "Submitting request…" : "Train on latest sales"}
+              {jobId
+                ? "Training in progress…"
+                : busy
+                  ? "Submitting request…"
+                  : "Train on latest sales"}
             </button>
-          ) : <p className="model-training-note">An Admin can start a new training run.</p>}
+          ) : (
+            <p className="model-training-note">
+              An Admin can start a new training run.
+            </p>
+          )}
         </div>
         <dl className="model-training-version">
           <div>
             <dt>Active version</dt>
-            <dd className="model-training-run">{!state ? "Loading…" : state.active?.run_id || "No active version"}</dd>
+            <dd className="model-training-run">
+              {!state
+                ? "Loading…"
+                : state.active?.run_id || "No active version"}
+            </dd>
           </div>
           <div>
             <dt>Selected model</dt>
-            <dd>{state?.active ? names[state.active.best_model] : "Available after training"}</dd>
+            <dd>
+              {state?.active
+                ? names[state.active.best_model]
+                : "Available after training"}
+            </dd>
           </div>
         </dl>
       </div>
       {job && (
-        <div className="model-training-feedback" data-status={job.status} role="status">
-          <strong>{job.status}</strong><span>{job.message}</span>
+        <div
+          className="model-training-feedback"
+          data-status={job.status}
+          role="status"
+        >
+          <strong>{job.status}</strong>
+          <span>{job.message}</span>
         </div>
       )}
       {error && (
@@ -148,19 +190,37 @@ export default function OperationalModels() {
           <div className="model-training-results-header">
             <div>
               <h3>Evaluation results</h3>
-              <p>Latest evaluated version <span className="model-training-run">{report.run_id}</span></p>
+              <p>
+                Latest evaluated version{" "}
+                <span className="model-training-run">{report.run_id}</span>
+              </p>
             </div>
-            <span className="model-training-winner">Best validation MAE: <strong>{names[report.best_model]}</strong></span>
+            <span className="model-training-winner">
+              Best validation MAE: <strong>{names[report.best_model]}</strong>
+            </span>
           </div>
           {hasCandidate && (
             <div className="model-training-candidate">
-              <div><strong>Candidate ready for review</strong><p>Your active version stays in use until this candidate is activated.</p></div>
+              <div>
+                <strong>Candidate ready for review</strong>
+                <p>
+                  Your active version stays in use until this candidate is
+                  activated.
+                </p>
+              </div>
               {user?.role === "Admin" && (
-                <button disabled={busy || !!jobId} onClick={() => action(true)}>Activate reviewed candidate</button>
+                <button disabled={busy || !!jobId} onClick={() => action(true)}>
+                  Activate reviewed candidate
+                </button>
               )}
             </div>
           )}
-          <div className="model-training-table" role="region" aria-label="Model evaluation results" tabIndex={0}>
+          <div
+            className="model-training-table"
+            role="region"
+            aria-label="Model evaluation results"
+            tabIndex={0}
+          >
             <table>
               <caption>
                 Held-out results for the latest evaluated version
@@ -179,7 +239,11 @@ export default function OperationalModels() {
                 {report.evaluations.map((row) => (
                   <tr key={`${row.model}-${row.partition}`}>
                     <th scope="row">{names[row.model]}</th>
-                    <td><span className="model-training-partition">{row.partition}</span></td>
+                    <td>
+                      <span className="model-training-partition">
+                        {row.partition}
+                      </span>
+                    </td>
                     <td>{number(row.mae)}</td>
                     <td>{number(row.rmse)}</td>
                     <td>{number(row.r2)}</td>
@@ -189,7 +253,10 @@ export default function OperationalModels() {
               </tbody>
             </table>
           </div>
-          <p className="model-training-note">Selection uses validation MAE. Previous versions remain on the server.</p>
+          <p className="model-training-note">
+            Selection uses validation MAE. Previous versions remain on the
+            server.
+          </p>
           {!!report.skipped_series.length && (
             <p className="model-training-note">
               {report.skipped_series.length} products were excluded for
@@ -199,7 +266,13 @@ export default function OperationalModels() {
         </>
       )}
       {state && !report && (
-        <div className="model-training-empty"><strong>No evaluation results yet</strong><p>Results for all three models will appear here after the first training run.</p></div>
+        <div className="model-training-empty">
+          <strong>No evaluation results yet</strong>
+          <p>
+            Results for all three models will appear here after the first
+            training run.
+          </p>
+        </div>
       )}
     </section>
   );

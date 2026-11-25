@@ -14,6 +14,7 @@ import {
 import { Bar, Line } from "react-chartjs-2";
 import Layout from "../components/Layout";
 import { AuthContext } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import "./ModelAnalytics.css";
 import OperationalModels from "../components/OperationalModels";
 
@@ -34,11 +35,17 @@ const names = {
   seasonal_naive: "Seasonal naive",
   auto: "Best eligible model",
 };
-const colors = {
+const lightColors = {
   xgboost: "#0f766e",
   random_forest: "#2563eb",
   prophet: "#9333ea",
   seasonal_naive: "#64748b",
+};
+const darkColors = {
+  xgboost: "#14b8a6",
+  random_forest: "#3b82f6",
+  prophet: "#a855f7",
+  seasonal_naive: "#94a3b8",
 };
 const format = (value, digits = 2) =>
   value == null || !Number.isFinite(Number(value))
@@ -53,22 +60,50 @@ const errorText = (error) => {
       : error.response?.data?.message ||
         "Unable to reach the forecasting service. Start the services and retry.";
 };
-const options = {
-  responsive: true,
-  maintainAspectRatio: false,
-  animation: false,
-  plugins: { legend: { position: "bottom" } },
-  scales: { y: { beginAtZero: true } },
+const buildChartOptions = (isDark) => {
+  const tickColor = isDark ? "#94a3b8" : "#475569";
+  const gridColor = isDark
+    ? "rgba(148, 163, 184, 0.14)"
+    : "rgba(15, 23, 42, 0.08)";
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: {
+        position: "bottom",
+        labels: { color: isDark ? "#cbd5e1" : "#334155" },
+      },
+      tooltip: {
+        backgroundColor: isDark ? "#162328" : "#172b2a",
+        titleColor: "#f8fafc",
+        bodyColor: "#e2e8f0",
+        borderColor: isDark ? "#345059" : "#172b2a",
+        borderWidth: 1,
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: tickColor },
+        grid: { color: gridColor },
+      },
+      y: {
+        beginAtZero: true,
+        ticks: { color: tickColor },
+        grid: { color: gridColor },
+      },
+    },
+  };
 };
 
-function BarChart({ title, rows, field, unit = "" }) {
+function BarChart({ title, rows, field, unit = "", options, palette }) {
   const data = {
     labels: rows.map((row) => names[row.model]),
     datasets: [
       {
         label: `${title}${unit}`,
         data: rows.map((row) => row[field]),
-        backgroundColor: rows.map((row) => colors[row.model]),
+        backgroundColor: rows.map((row) => palette[row.model]),
       },
     ],
   };
@@ -89,6 +124,9 @@ function BarChart({ title, rows, field, unit = "" }) {
 
 export default function ModelAnalytics() {
   const { token, user } = useContext(AuthContext);
+  const { isDark } = useTheme();
+  const palette = isDark ? darkColors : lightColors;
+  const chartOptions = useMemo(() => buildChartOptions(isDark), [isDark]);
   const headers = useMemo(
     () => ({ Authorization: `Bearer ${token}` }),
     [token],
@@ -234,7 +272,7 @@ export default function ModelAnalytics() {
     data: chartDates.map(
       (date) => chartRows.find((row) => row.date === date)?.actual,
     ),
-    borderColor: "#172b2a",
+    borderColor: isDark ? "#e6f0ef" : "#172b2a",
     borderWidth: 3,
     pointRadius: 2,
   };
@@ -246,7 +284,7 @@ export default function ModelAnalytics() {
           chartRows.find((row) => row.date === date && row.model === model)
             ?.predicted,
       ),
-      borderColor: colors[model],
+      borderColor: palette[model],
       borderDash: [5, 3],
       pointRadius: 1,
     }),
@@ -256,7 +294,7 @@ export default function ModelAnalytics() {
     labels: categoryNames,
     datasets: rows.map((row) => ({
       label: names[row.model],
-      backgroundColor: colors[row.model],
+      backgroundColor: palette[row.model],
       data: categoryNames.map(
         (category) =>
           comparison?.categories.find(
@@ -296,7 +334,7 @@ export default function ModelAnalytics() {
             <p>
               Train and evaluate XGBoost, Random Forest and Prophet on the same
               Electronics and Furniture dataset. This dataset is used for
-              training and testing. 
+              training and testing.
             </p>
           </div>
           {user?.role === "Admin" && (
@@ -613,8 +651,20 @@ export default function ModelAnalytics() {
             </section>
             {rows.length > 0 && (
               <div className="analytics-grid">
-                <BarChart title="MAE comparison" rows={rows} field="mae" />
-                <BarChart title="RMSE comparison" rows={rows} field="rmse" />
+                <BarChart
+                  title="MAE comparison"
+                  rows={rows}
+                  field="mae"
+                  options={chartOptions}
+                  palette={palette}
+                />
+                <BarChart
+                  title="RMSE comparison"
+                  rows={rows}
+                  field="rmse"
+                  options={chartOptions}
+                  palette={palette}
+                />
                 <section className="analytics-panel analytics-wide">
                   <h2>Actual vs predicted demand</h2>
                   <p>
@@ -628,7 +678,7 @@ export default function ModelAnalytics() {
                         labels: chartDates,
                         datasets: [actualLine, ...predictionLines],
                       }}
-                      options={options}
+                      options={chartOptions}
                       role="img"
                       aria-label="Actual daily sales compared with each model's backtest predictions. Exact values follow."
                     />
@@ -664,7 +714,7 @@ export default function ModelAnalytics() {
                   <div className="analytics-chart">
                     <Bar
                       data={categoryData}
-                      options={options}
+                      options={chartOptions}
                       role="img"
                       aria-label="MAE by product category. Exact values follow."
                     />
@@ -684,6 +734,8 @@ export default function ModelAnalytics() {
                   unit=" (seconds)"
                   rows={rows.filter((row) => row.model !== "seasonal_naive")}
                   field="training_duration"
+                  options={chartOptions}
+                  palette={palette}
                 />
               </div>
             )}

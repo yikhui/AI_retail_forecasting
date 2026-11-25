@@ -37,12 +37,12 @@
 .analytics-page select,
 .analytics-page input[type="number"] {
   min-height: 44px;
-  border: 1px solid #939bb0;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   padding: 9px 12px;
   font: inherit;
   color: var(--color-text);
-  background: var(--color-surface, white);
+  background: var(--color-surface-input);
   max-width: 100%;
 }
 .analytics-page button,
@@ -51,14 +51,15 @@
   cursor: pointer;
 }
 .analytics-page button:hover:not(:disabled) {
-  background: #e4eeed;
+  background: var(--color-surface-hover);
 }
 .analytics-page button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 .analytics-page .analytics-primary {
-  background: var(--color-primary);
+  background: var(--color-primary-solid);
+  border-color: var(--color-primary-solid);
   color: white;
 }
 .analytics-page :is(button, input, select, summary):focus-visible {
@@ -112,9 +113,9 @@
   cursor: pointer;
 }
 .analytics-model-option:has(input:checked) {
-  color: var(--color-primary-hover);
+  color: var(--color-primary-text);
   border-color: var(--color-primary);
-  background: #f0fdfa;
+  background: var(--color-primary-tint);
 }
 .analytics-model-option:hover {
   border-color: var(--color-primary);
@@ -148,13 +149,13 @@
   gap: 8px;
   min-height: 54px;
   padding: 12px 20px;
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-solid);
   font-size: 0.9rem;
   font-weight: 600;
 }
 .analytics-page .analytics-train-button:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
+  background: var(--color-primary-solid-hover);
+  border-color: var(--color-primary-solid-hover);
 }
 .analytics-training-status {
   display: flex;
@@ -172,12 +173,12 @@
   text-transform: capitalize;
 }
 .analytics-training-status[data-status="completed"] {
-  background: #f0fdfa;
-  color: var(--color-primary-hover);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
 }
 .analytics-training-status[data-status="failed"] {
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
 }
 .analytics-experiment .analytics-methodology {
   margin-top: 24px;
@@ -250,7 +251,7 @@
   margin: 24px 0 0;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: white;
+  background: var(--color-surface);
 }
 .analytics-overview div {
   padding: 18px 24px;
@@ -335,8 +336,8 @@
   color: var(--color-primary);
 }
 .analytics-page .analytics-error {
-  color: #991b1b;
-  background: #fee2e2;
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg);
   padding: 16px;
   border-radius: 8px;
 }
